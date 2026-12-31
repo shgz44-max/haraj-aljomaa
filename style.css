@@ -55,8 +55,8 @@ header{position:absolute;top:8px;inset-inline:14px;height:46px;display:flex;dire
 .sl{display:grid;grid-template-columns:auto 44px 1fr 44px;gap:9px;align-items:center}.sl label{font-size:15px;line-height:1;min-width:62px}.sl label b{display:block;font:400 27px/1.1 Lalezar}.sl .b{font-size:23px;padding:0}
 input[type=range]{width:100%;height:42px;accent-color:var(--red);margin:0;touch-action:none}
 .you{position:absolute;left:0;top:62px;width:206px}.lft,.you{height:206px;overflow:hidden}
-.q{position:absolute;left:23%;right:12%;top:96px;display:flex;justify-content:space-evenly;height:172px;align-items:flex-end}
-.cu{position:relative;width:142px}.want{position:absolute;right:-46px;top:42px;width:68px;background:#fffaf0e8;border:2.5px solid var(--ink);border-radius:12px;padding:3px}.want .hearts svg{width:14px}.want .hearts{gap:0}
+.q{position:absolute;left:23%;right:12%;top:96px;display:flex;justify-content:center;height:172px;align-items:flex-end}
+.cu{position:absolute;bottom:0;width:142px}.cu.out{pointer-events:none}.got{position:absolute;right:-34px;bottom:20px;width:62px}.q .empty{align-self:center}.want{position:absolute;right:-46px;top:42px;width:68px;background:#fffaf0e8;border:2.5px solid var(--ink);border-radius:12px;padding:3px}.want .hearts svg{width:14px}.want .hearts{gap:0;display:flex;flex-wrap:wrap;justify-content:center}
 .empty{align-self:center;background:#2b1a12d9;color:#fff;border-radius:10px;padding:10px 16px;font-weight:800;grid-column:1/-1;text-align:center}
 .tray{position:absolute;left:21%;right:4%;bottom:62px;height:112px;display:flex;flex-wrap:wrap;gap:0 8px;justify-content:center;align-content:center}.tray .it,.slot{width:var(--s);height:calc(var(--s)*.86)}.tray .it{height:auto;max-height:calc(var(--s)*1)}.tray em{top:auto;bottom:-3px;font-size:16px}
 .slot{border:2.5px dashed #2b1a1299;border-radius:10px;background:#2b1a121c;font-size:25px;color:#2b1a12aa;transform:scale(.82)}
@@ -64,10 +64,15 @@ input[type=range]{width:100%;height:42px;accent-color:var(--red);margin:0;touch-
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .li{display:grid;grid-template-columns:66px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px solid #b3905a80}
 .bar{height:14px;border:2.5px solid var(--ink);border-radius:8px;background:#d0b57f;flex:none}.bar i{display:block;height:100%;background:var(--red)}
-.book{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;text-align:center;font-size:14px;line-height:1.1}.book .no img{filter:brightness(0);opacity:.3}
+.book{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;text-align:center;font-size:14px;line-height:1.1}.book .no{aspect-ratio:1;display:grid;place-items:center;font:400 30px Lalezar;color:#8a6a45;background:#d9c08e80;border-radius:8px}
 #toast{position:absolute;top:62px;inset-inline:0;z-index:9;pointer-events:none;text-align:center}#toast span{display:inline-block;background:var(--ink);color:#ffe7ae;border:2px solid #ffe7ae;padding:7px 18px;border-radius:9px;font-weight:800}
 #modal:not(:empty){position:absolute;inset:0;background:#1c0d05c9;display:grid;place-items:center;z-index:8}
 .card{background:#f3e6c8;border:3px solid var(--ink);border-radius:14px;width:640px;max-height:426px;overflow:auto;display:flex;box-shadow:7px 8px 0 #1c0d05}
 .card .pic{flex:0 0 228px;background:linear-gradient(#d9a45f,#a86d38);border-left:3px solid var(--ink);display:flex;align-items:flex-end;padding:10px 6px 0}
 .stk{flex:1;display:grid;gap:11px;align-content:center;padding:18px}dl{display:grid;grid-template-columns:1fr auto;gap:4px;margin:0}dd{margin:0;font-weight:800}
-@media(prefers-reduced-motion:no-preference){.bob{animation:br 3.2s ease-in-out infinite alternate;transform-origin:bottom}.cu:nth-child(2){animation-delay:-1.4s}.say{animation:pop .2s}@keyframes pop{from{transform:scale(.93)}}@keyframes br{to{transform:scaleY(1.018)}}}
+@media(prefers-reduced-motion:no-preference){.bob{animation:br 3.2s ease-in-out infinite alternate;transform-origin:bottom}
+.cu{animation:come var(--t) linear var(--e) backwards}.cu.out{animation:leave var(--t) linear var(--e) forwards}.stp{transform-origin:bottom;animation:stp .38s ease-in-out var(--e) var(--n) backwards,br 3.2s ease-in-out calc(var(--e) + var(--t)) infinite alternate}
+.want{animation:want .25s calc(var(--e) + var(--t)) backwards}
+@keyframes come{from{transform:translateX(var(--d))}}@keyframes leave{to{transform:translateX(var(--d))}}@keyframes want{from{opacity:0;transform:scale(.3)}}
+@keyframes stp{0%,100%{transform:none}25%{transform:translateY(-9px) rotate(3deg)}50%{transform:none}75%{transform:translateY(-9px) rotate(-3deg)}}.say{animation:pop .2s}@keyframes pop{from{transform:scale(.93)}}@keyframes br{to{transform:scaleY(1.018)}}}
+.cn b{display:block}.cn{position:absolute;left:14px;bottom:14px;font-size:15px}
