@@ -7,7 +7,7 @@
   أضف --only "أبو سعد" لشخصية وحدة
 اختيار الأصوات في tools/voice-map.json ، والمفتاح من المتغير ELEVENLABS_API_KEY
 """
-import csv, json, os, sys, time, pathlib, urllib.request, urllib.error
+import csv, json, os, subprocess, sys, time, pathlib, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT, MAP = ROOT / 'voices', ROOT / 'tools/voice-map.json'
@@ -50,17 +50,23 @@ def main():
         return
     names = list(dict.fromkeys(r[0] for r in rows))
     vm = json.loads(MAP.read_text(encoding='utf8'))
-    missing = [n for n in names if not vm.get(n)]
+    missing = [n for n in names if not vm.get(n, {}).get('id')]
     if missing: sys.exit('ناقص صوت في voice-map.json لـ: ' + '، '.join(missing))
-    if '--sample' in a: rows = [next(r for r in rows if r[0] == n) for n in names]
+    if '--sample' in a:
+        S = 'saad_greet_1 majid_worn_1 jaber_ask_1 umw_low_2 saleh_greet_2 naser_hi_2 dhaim_far_2 othman_far_1 shanab_far_1 sultan_far_4 waleed_rare_1 noura_far_2 hamad_yes_1 fahad_far_3 sami_far_2 mozna_far_4 rashid_bye_1 issam_far_1 farhan_far_2 bakhit_far_1 shakir_hi_1 you_call_1'.split()
+        rows = [r for r in rows if r[5] in S]
     OUT.mkdir(exist_ok=True)
     todo = [r for r in rows if not (OUT / (r[5] + '.mp3')).exists()]
     print(len(todo), 'ملف باقي')
     def one(r):
         tag = (MOOD.get(r[3]) or TAG.get(r[0], '')) if MODEL == 'eleven_v3' else ''
         try:
-            d = call(f'/v1/text-to-speech/{vm[r[0]]}?output_format=mp3_44100_64', {'text': (tag + ' ' + r[4]).strip(), 'model_id': MODEL})
-            tmp = OUT / (r[5] + '.part'); tmp.write_bytes(d); tmp.rename(OUT / (r[5] + '.mp3')); return None
+            d = call(f'/v1/text-to-speech/{vm[r[0]]['id']}?output_format=mp3_44100_64', {'text': (tag + ' ' + r[4]).strip(), 'model_id': MODEL})
+            tmp = OUT / (r[5] + '.part'); tmp.write_bytes(d); k = vm[r[0]].get('pitch', 1)
+            if k != 1:  # يغيّر طبقة الصوت بدون سرعته
+                raw = OUT / (r[5] + '.raw'); tmp.rename(raw)
+                subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-y', '-loglevel', 'error', '-i', raw, '-af', f'aresample=44100,asetrate={44100*k},aresample=44100,atempo={1/k}', '-b:a', '64k', '-f', 'mp3', tmp], check=True); raw.unlink()
+            tmp.rename(OUT / (r[5] + '.mp3')); return None
         except Exception as e: return f'{r[5]}: {e}'
     with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as ex: bad = [x for x in ex.map(one, todo) if x]
     manifest()
