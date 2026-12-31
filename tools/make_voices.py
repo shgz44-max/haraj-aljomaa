@@ -10,7 +10,7 @@
 import csv, json, os, subprocess, sys, time, pathlib, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT, MAP = ROOT / 'voices', ROOT / 'tools/voice-map.json'
+OUT, MAP = ROOT / 'voices-src', ROOT / 'tools/voice-map.json'
 API = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'set-by-proxy')
 MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
@@ -39,8 +39,13 @@ def render(v, text, dst):
     subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-y', '-loglevel', 'error', '-i', '-', '-af', af + 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '80k', '-f', 'mp3', str(dst)], input=d, check=True)
 
 def manifest():
-    ids = sorted(p.stem for p in OUT.glob('*.mp3'))
-    (ROOT / 'voices.js').write_text("// يتولّد من tools/make_voices.py\nself.VOICES=" + json.dumps(ids) + ";\n", encoding='utf8')
+    """يجمع جمل كل شخصية في ملف واحد voices/<id>.mp3 ويكتب مكان كل جملة في voices.js"""
+    who, dst = {}, ROOT / 'voices'; dst.mkdir(exist_ok=True)
+    for p in sorted(OUT.glob('*.mp3')):
+        k, line = p.stem.split('_', 1); buf, idx = who.setdefault(k, (bytearray(), {}))
+        d = p.read_bytes(); idx[line] = [len(buf), len(d)]; buf += d
+    for k, (buf, _) in who.items(): (dst / (k + '.mp3')).write_bytes(buf)
+    (ROOT / 'voices.js').write_text('// يتولّد من tools/make_voices.py : [بداية الجملة، طولها] بالبايت\nself.VOICES={\n' + ',\n'.join(f'{k}:' + json.dumps(i, separators=(',', ':')) for k, (_, i) in who.items()) + '\n};\n', encoding='utf8')
 
 def main():
     a = sys.argv[1:]
@@ -64,12 +69,16 @@ def main():
     OUT.mkdir(exist_ok=True)
     todo = [r for r in rows if not (OUT / (r[5] + '.mp3')).exists()]
     print(len(todo), 'ملف باقي')
+    stop = []
     def one(r):
+        if stop: return f'{r[5]}: ما انطلب (خلص الرصيد)'
         tag = (MOOD.get(r[3]) or TAG.get(r[0], '')) if MODEL == 'eleven_v3' else ''
         try:
             tmp = OUT / (r[5] + '.part'); render(vm[r[0]], (tag + ' ' + r[4]).strip(), tmp)
             tmp.rename(OUT / (r[5] + '.mp3')); return None
-        except Exception as e: return f'{r[5]}: {e}'
+        except Exception as e:
+            if 'quota' in str(e) or 'credit' in str(e): stop.append(1)
+            return f'{r[5]}: {e}'
     with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as ex: bad = [x for x in ex.map(one, todo) if x]
     manifest()
     print(len(todo) - len(bad), 'تم،', len(bad), 'فشل'); [print(b) for b in bad[:10]]

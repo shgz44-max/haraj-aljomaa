@@ -5,7 +5,11 @@ const Snd=(()=>{
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   try{ac=new A()}catch(e){return}
   mus=ac.createGain();fx=ac.createGain();mus.connect(ac.destination);fx.connect(ac.destination);set(on);next=ac.currentTime+.1;timer=setInterval(sched,60)};
- const set=o=>{on=o;if(ac){mus.gain.value=on.music?.2:0;fx.gain.value=on.fx?.55:0}};
+ const set=o=>{on=o;if(ac){mus.gain.value=on.music?.2:0;fx.gain.value=on.fx?.55:0;if(!on.fx)hush()}};
+ const packs={};let turn=0;
+ const load=who=>packs[who]||=fetch('voices/'+who+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[who];throw e});
+ const duck=v=>on.music&&mus.gain.setTargetAtTime(.2*v,ac.currentTime,.08);
+ const hush=()=>{if(vo){const s=vo;vo=null;try{s.stop()}catch(e){}duck(1)}};
  const pl={};
  const pluck=(f,t,v)=>{ // وتر عود
   if(!pl[f]){const sr=ac.sampleRate,n=sr*1.1|0,b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),p=Math.round(sr/f);for(let i=0;i<p;i++)d[i]=Math.random()*2-1;for(let i=p;i<n;i++)d[i]=.4965*(d[i-p]+d[i-p+1]);pl[f]=b}
@@ -25,6 +29,11 @@ const Snd=(()=>{
   bad:go(t=>tone(210,t,.35,.3,'sawtooth',90)),
   event:go(t=>[392,392,587].forEach((f,i)=>tone(f,t+i*.13,.25,.3,'square'))),
   steps:go((t,d)=>{for(let i=0;i<Math.min(14,d/.38);i++)tone(i%2?120:105,t+.3+i*.38,.07,.22,'triangle',55)}),
-  // تسجيلات الشخصيات الحقيقية: حط الملف في voices/ وأضف اسمه في VOICES داخل voices.js
-  voice:id=>{if(on.fx&&self.VOICES&&VOICES.includes(id)){try{vo&&vo.pause();vo=new Audio('voices/'+id+'.mp3');vo.play().catch(()=>{})}catch(e){}}}
+  load,
+  // تسجيلات الشخصيات: ملف واحد لكل شخصية voices/<id>.mp3 ، ومكان كل جملة داخله في voices.js
+  voice:async id=>{init();const n=++turn,t0=performance.now();hush();if(!ac||!on.fx)return;
+   const k=id.indexOf('_'),who=id.slice(0,k),at=self.VOICES?.[who]?.[id.slice(k+1)];if(!at)return;
+   try{const b=await load(who),a=await new Promise((r,e)=>ac.decodeAudioData(b.slice(at[0],at[0]+at[1]),r,e));
+    if(n!=turn||!on.fx||performance.now()-t0>3500)return;
+    const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1;s.buffer=a;s.connect(g).connect(ac.destination);duck(.3);s.onended=()=>{if(vo==s){vo=null;duck(1)}};s.start();vo=s}catch(e){}}
  }})();

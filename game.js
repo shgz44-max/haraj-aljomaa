@@ -18,6 +18,7 @@ const rank=()=>RANKS.filter(r=>S.rep>=r[0]).pop()[1];
 const listed=()=>S.inv.filter(i=>i.price);
 const rep=n=>S.rep=Math.max(0,S.rep+n);
 let tt;const toast=m=>{$('toast').innerHTML=`<span class="pop">${m}</span>`;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)};
+const warm=id=>self.VOICES?.[id]&&Snd.load(id).catch(()=>{}); // يحمّل صوت الشخصية قبل ما تتكلم
 const speak=(s,line,p,m=0)=>{const n=draw(s.id+line,s[line].length);say=fill(s[line][n],p);mood=m;Snd.voice(`${s.id}_${line}_${n+1}`)};
 function spend(m){const a=S.t;S.t=Math.min(DAY,S.t+m);
  if(S.worker&&V.v!='mine'&&V.v!='cust'&&Math.floor(a/30)<Math.floor(S.t/30)){const i=pick(listed()),sl=i&&val(i)*rnd(.8,1.3);if(i&&i.price<=sl){sold(i,i.price);toast(`الصبي باع ${ITEMS[i.t].n} بـ ${sar(i.price)}`)}}}
@@ -131,7 +132,7 @@ const curS=()=>SELLERS.find(x=>x.id==V.s),curI=()=>(V.v=='own'?S.inv:S.stock[V.s
 function deal(i,p){const s=curS();if(p>S.cash)return;const g=S.stock[s.id];g.splice(g.indexOf(i),1);own(i,p);speak(s,'yes',p,1);if(val(i)>p*2.2)S.cheap={s:s.id,t:i.t,d:Math.min(val(i)-p,p*2)};i.price=0;V={v:'stall',s:s.id};toast(`شريت ${ITEMS[i.t].n} بـ ${sar(p)}`)}
 function lose(i,s,n=1){i.pat-=n;if(i.pat<=0){speak(s,'no',0,-1);Snd.bad();return true}}
 const A={
- go(v){const from=V.v;if(v!='mine'&&v!='inv')cust=[];if(v=='stall')V={v,s:V.s};else V={v,z:V.z||0};if(v=='market'&&(from=='stall'||from=='mine'))maybe()},
+ go(v){const from=V.v;if(v!='mine'&&v!='inv')cust=[];if(v=='stall'){V={v,s:V.s};warm(V.s)}else V={v,z:V.z||0};if(v=='market'&&(from=='stall'||from=='mine'))maybe()},
  zone(){if(!V.z&&S.rep<8){toast(`صف التحف يبي سمعة 8، وأنت عندك ${S.rep}`);return}V={v:'market',z:V.z?0:1}},
  enter(id){spend(5);V={v:'stall',s:id,z:V.z};speak(curS(),'greet')},
  look(id){const s=V.s;V={v:'item',s,z:V.z,i:+id};const i=curI();if(i.pat<=0)say='قلت لك ما أبيعه لك.',mood=-1;else if(i.asked)speak(curS(),'ask',i.ask);else{const t=ITEMS[i.t],o=t.o==s;say=o?t.say:'تفضّل، اسأل.';mood=0;if(o)Snd.voice(`${s}_item_${i.t}`)}},
@@ -164,7 +165,7 @@ const A={
  end(){ask('تروّح الحين؟','باقي وقت في الحراج. إذا روّحت ما ترجع إلا الجمعة الجاية.',[['إيه، سكّر البسطة',()=>{endDay();return true}],['لا، بقعد',()=>{}]])},
  call(){spend(15);let late=0,n=1+(Math.random()*2|0)+(S.rep>30?1:0);const taken=cust.map(c=>c.i);const l=listed().filter(i=>!taken.includes(i.id)).sort(()=>Math.random()-.5);
   for(const i of l){if(cust.length>=3||n--<=0)break;let f;do f=draw('folk',FOLK.length);while(cust.some(c=>c.f==f));const d=ID[FL[f].id],slot=[0,1,2].find(x=>!cust.some(c=>c.slot==x)),dur=RM.matches?0:(160+(3-slot)*200)/250*1000;
-   const blind=i.flaw&&ch(.6);cust.push({i:i.id,f,d,slot,dur,t0:performance.now()+(RM.matches?0:300+late++*900),max:r5(val(i,blind)*rnd(.85,1.25)*d.mx*(1+Math.min(.15,S.rep/1000))),pat:d.pat,offer:0})}
+   const blind=i.flaw&&ch(.6);warm(FL[f].id);cust.push({i:i.id,f,d,slot,dur,t0:performance.now()+(RM.matches?0:300+late++*900),max:r5(val(i,blind)*rnd(.85,1.25)*d.mx*(1+Math.min(.15,S.rep/1000))),pat:d.pat,offer:0})}
   if(late)Snd.steps(cust.at(-1).dur/1000+late*.9)
   const h=draw('shout',SHOUT.length);Snd.voice(`you_call_${h+1}`);toast(l.length?`«${SHOUT[h]}»`:'ما جاك أحد جديد. اخدم اللي قدامك')},
  serve(x){if(performance.now()<cust[x].t0+cust[x].dur)return true;$('toast').textContent='';V={v:'cust',c:+x};const c=cust[x],i=S.inv.find(k=>k.id==c.i);if(c.offer){c.offer=Math.min(c.offer,i.price);return cs('offer',c.offer)}

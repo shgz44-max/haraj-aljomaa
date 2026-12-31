@@ -8,6 +8,10 @@
 - `people.js`: هوية كل زبون وطبعه في المفاوضة
 - `art.js`: كل الرسومات (SVG بالكود)
 - `game.js`: منطق اللعبة والشاشات
-- `sound.js`: الموسيقى والمؤثرات. تسجيلات الشخصيات تنحط في `voices/` وتنضاف أسماؤها في `voices.js`
 
 الخطوط Lalezar وTajawal برخصة SIL OFL.
+
+## الأصوات
+- كل جملة ملف في `voices-src/`، واللعبة تستخدم ملف مجمّع لكل شخصية في `voices/` مع فهرس `voices.js`.
+- لو تغيّر النص: احذف ملف الجملة من `voices-src/` وشغّل `node tools/script.js` ثم `python3 tools/make_voices.py` (يولّد الناقص بس ويجمع الكل).
+- صوت كل شخصية محدد في `tools/voice-map.json`.
