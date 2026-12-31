@@ -17,10 +17,10 @@ MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
 # تاجات الأداء للجمل اللي تحتاجها بس، يفهمها موديل v3 ولا ينطقها
 TAGS = {i: t for t, ids in json.loads((ROOT / 'tools/tags.json').read_text(encoding='utf8')).items() for i in ids.split()}
 
-# كتابة تجبر الموديل على العامية: 1 = تسكين أواخر الكلمات ، 2 = ومعه القاف «گ»
+# كتابة تجبر الموديل على العامية: 0 = بدون (المعتمد) ، 1 = تسكين أواخر الكلمات ، 2 = ومعه القاف «گ»
 FUSHA = {'othman'}  # الأستاذ عثمان كلامه فصيح عمدًا
 KEEP_Q = ('مقطع', 'تقييم', 'تقييمات', 'مقفّل', 'موافقة', 'اتق', 'الاستهلاك', 'القبيلة', 'اعتقد')
-DIALECT = int(os.environ.get('DIALECT', 2))
+DIALECT = int(os.environ.get('DIALECT', 0))
 def spell(t, mode=None):
     mode = DIALECT if mode is None else mode
     def w(m):
