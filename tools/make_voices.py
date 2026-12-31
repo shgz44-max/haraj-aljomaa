@@ -7,17 +7,27 @@
   أضف --only "أبو سعد" لشخصية وحدة
 اختيار الأصوات في tools/voice-map.json ، والمفتاح من المتغير ELEVENLABS_API_KEY
 """
-import csv, json, os, subprocess, sys, time, pathlib, urllib.request, urllib.error
+import csv, json, os, re, subprocess, sys, time, pathlib, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT, MAP = ROOT / 'voices-src', ROOT / 'tools/voice-map.json'
 API = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'set-by-proxy')
 MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
-# توجيه الأداء، يفهمه موديل v3 ولا ينطقه
-TAG = {'فرحان الضحّاك': '[laughs]', 'عصام المعصّب': '[angry]', 'شاكر الموسوس': '[whispers]', 'وليد': '[excited]',
-       'سامي المصوّر': '[excited]', 'ماجد السمسار': '[excited]', 'ناصر الطفران': '[sighs]'}
-MOOD = {'رجع معصّب': '[angry]', 'زعل ورفض': '[angry]', 'سومك قليل مرة': '[annoyed]'}
+# تاجات الأداء للجمل اللي تحتاجها بس، يفهمها موديل v3 ولا ينطقها
+TAGS = {i: t for t, ids in json.loads((ROOT / 'tools/tags.json').read_text(encoding='utf8')).items() for i in ids.split()}
+
+# كتابة تجبر الموديل على العامية: 1 = تسكين أواخر الكلمات ، 2 = ومعه القاف «گ»
+FUSHA = {'othman'}  # الأستاذ عثمان كلامه فصيح عمدًا
+KEEP_Q = ('مقطع', 'تقييم', 'تقييمات', 'مقفّل', 'موافقة', 'اتق', 'الاستهلاك', 'القبيلة', 'اعتقد')
+DIALECT = int(os.environ.get('DIALECT', 2))
+def spell(t, mode=None):
+    mode = DIALECT if mode is None else mode
+    def w(m):
+        x = m.group()
+        if mode > 1 and not any(k in x for k in KEEP_Q): x = x.replace('ق', 'گ')
+        return x + 'ْ' if mode and len(x) > 1 and x[-1] in 'بتثجحخدذرزسشصضطظعغفقگكلمنه' else x
+    return re.sub('[\u0621-\u0652\u06af]+', w, t)
 
 def call(path, body=None):
     for n in range(6):
@@ -40,12 +50,13 @@ def render(v, text, dst):
 
 def manifest():
     """يجمع جمل كل شخصية في ملف واحد voices/<id>.mp3 ويكتب مكان كل جملة في voices.js"""
-    who, dst = {}, ROOT / 'voices'; dst.mkdir(exist_ok=True)
+    who, ids, dst = {}, {}, ROOT / 'voices'; dst.mkdir(exist_ok=True)
     for p in sorted(OUT.glob('*.mp3')):
-        k, line = p.stem.split('_', 1); buf, idx = who.setdefault(k, (bytearray(), {}))
-        d = p.read_bytes(); idx[line] = [len(buf), len(d)]; buf += d
-    for k, (buf, _) in who.items(): (dst / (k + '.mp3')).write_bytes(buf)
-    (ROOT / 'voices.js').write_text('// يتولّد من tools/make_voices.py : [بداية الجملة، طولها] بالبايت\nself.VOICES={\n' + ',\n'.join(f'{k}:' + json.dumps(i, separators=(',', ':')) for k, (_, i) in who.items()) + '\n};\n', encoding='utf8')
+        w, line = p.stem.split('_', 1); k = 'greet' if line.startswith('greet') else w  # الترحيب بملف لحاله عشان يكون جاهز أول ما تدخل
+        ids.setdefault(w, {}); buf = who.setdefault(k, bytearray())
+        d = p.read_bytes(); ids[w][line] = [len(buf), len(d)]; buf += d
+    for k, buf in who.items(): (dst / (k + '.mp3')).write_bytes(buf)
+    (ROOT / 'voices.js').write_text('// يتولّد من tools/make_voices.py : [بداية الجملة، طولها] بالبايت\nself.VOICES={\n' + ',\n'.join(f'{k}:' + json.dumps(i, separators=(',', ':')) for k, i in ids.items()) + '\n};\n', encoding='utf8')
 
 def main():
     a = sys.argv[1:]
@@ -72,9 +83,9 @@ def main():
     stop = []
     def one(r):
         if stop: return f'{r[5]}: ما انطلب (خلص الرصيد)'
-        tag = (MOOD.get(r[3]) or TAG.get(r[0], '')) if MODEL == 'eleven_v3' else ''
+        tag = TAGS.get(r[5], '') if MODEL == 'eleven_v3' else ''
         try:
-            tmp = OUT / (r[5] + '.part'); render(vm[r[0]], (tag + ' ' + r[4]).strip(), tmp)
+            tmp = OUT / (r[5] + '.part'); render(vm[r[0]], (tag + ' ' + (r[4] if r[5].split('_')[0] in FUSHA else spell(r[4]))).strip(), tmp)
             tmp.rename(OUT / (r[5] + '.mp3')); return None
         except Exception as e:
             if 'quota' in str(e) or 'credit' in str(e): stop.append(1)

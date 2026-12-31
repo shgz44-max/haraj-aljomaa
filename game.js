@@ -19,9 +19,15 @@ const listed=()=>S.inv.filter(i=>i.price);
 const rep=n=>S.rep=Math.max(0,S.rep+n);
 let tt;const toast=m=>{$('toast').innerHTML=`<span class="pop">${m}</span>`;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)};
 const warm=id=>self.VOICES?.[id]&&Snd.load(id).catch(()=>{}); // يحمّل صوت الشخصية قبل ما تتكلم
-const speak=(s,line,p,m=0)=>{const n=draw(s.id+line,s[line].length);say=fill(s[line][n],p);mood=m;Snd.voice(`${s.id}_${line}_${n+1}`)};
+// السعر بصوت الشخصية: قطع مسجلة تتركّب، مثل «ميتين» «وخمسة وثلاثين» «ريال»
+const num=(w,p)=>{const o=[];for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push(`${w}_${o.length?'w':'n'}${v}`);return o.length&&o.every(i=>self.VOICES?.[w]?.[i.slice(w.length+1)])?[...o,w+'_sar']:[]};
+// كلام من talk.js: ينقال ويرجع نصه
+const talk=(w,k,p=0,wait)=>{const t=TALK[w][k];Snd.voice([`${w}_${k}`,...(/\{p\}/.test(t)?num(w,p):[])],wait);return fill(t,p)};
+const me=(k,p,wait)=>toast(talk('you',k,p,wait));
+function line(s,k,p,m,more=[]){const n=draw(s.id+k,s[k].length),t=s[k][n];say=fill(t,p);mood=m;Snd.voice([`${s.id}_${k}_${n+1}`,...(/\{p\}/.test(t)?num(s.id,p):[]),...more])}
+const speak=(s,k,p,m=0)=>line(s,k,p,m);
 function spend(m){const a=S.t;S.t=Math.min(DAY,S.t+m);
- if(S.worker&&V.v!='mine'&&V.v!='cust'&&Math.floor(a/30)<Math.floor(S.t/30)){const i=pick(listed()),sl=i&&val(i)*rnd(.8,1.3);if(i&&i.price<=sl){sold(i,i.price);toast(`الصبي باع ${ITEMS[i.t].n} بـ ${sar(i.price)}`)}}}
+ if(S.worker&&V.v!='mine'&&V.v!='cust'&&Math.floor(a/30)<Math.floor(S.t/30)){const i=pick(listed()),sl=i&&val(i)*rnd(.8,1.3);if(i&&i.price<=sl){sold(i,i.price);me('boy',i.price,1)}}}
 function sold(i,p){S.cash+=p;S.tot+=p-i.paid;S.led.sell+=p;S.led.n++;S.inv=S.inv.filter(x=>x!==i);if(V.v!='cust')cust=cust.filter(c=>c.i!=i.id);rep(1);Snd.sell()}
 function own(i,p){S.cash-=p;i.paid=p;S.led.buy+=p;S.seen[i.t]=1;S.inv.push(i);Snd.buy()}
 const clock=()=>{const m=S.t+360;return `${m/60|0}:${String(m%60).padStart(2,'0')}`};
@@ -100,30 +106,31 @@ const ask=(h,b,o,pic='',full=0)=>{modal={h,b:b[0]=='<'?b:`<p>${b}</p>`,o,pic,ful
 /* ---------- الأحداث ---------- */
 const note=(h,b,pic)=>ask(h,b,[['تمام',()=>{}]],pic);
 const EV={
- secret(){const c=r5(rnd(60,Math.max(90,Math.min(400,S.cash*.5))));if(S.cash<c)return;const f=Math.random()*FOLK.length|0;
-  ask('صفقة سرية',`واحد يهمس لك: «عندي كيس ما أقدر أفتحه هنا. ${sar(c)} وتاخذه باللي فيه.»`,[[`خذ الكيس بـ ${fmt(c)}`,()=>{
-   const pool=Object.keys(ITEMS).sort((a,b)=>Math.abs(ITEMS[a].base-c*1.5)-Math.abs(ITEMS[b].base-c*1.5)).slice(0,6),i=mk(pick(pool));own(i,c);note('فتحت الكيس!',`طلع لك ${ITEMS[i.t].n}. افحصه قبل لا تسعّره.`,pic(i.t))}],['لا، ما أشتري سمك في ماء',()=>{}]],face('c'+f,FOLK[f]))},
+ secret(){const c=r5(rnd(60,Math.max(90,Math.min(400,S.cash*.5))));if(S.cash<c)return;const f=FL.findIndex(x=>x.id=='shakir');
+  ask('صفقة سرية',`${FL[f].n}: «${talk('shakir','bag',c)}»`,[[`خذ الكيس بـ ${fmt(c)}`,()=>{
+   const pool=Object.keys(ITEMS).sort((a,b)=>Math.abs(ITEMS[a].base-c*1.5)-Math.abs(ITEMS[b].base-c*1.5)).slice(0,6),i=mk(pick(pool));own(i,c);note('فتحت الكيس!',`<b>${ITEMS[i.t].n}</b><br>${talk('you','opened')}`,pic(i.t))}],['لا، ما أشتري سمك في ماء',()=>{}]],face('c'+f,FOLK[f]))},
  rare(){const t=pick(['watch','cam','radio','dallah','cons']),i=mk(t);i.rare=true;i.flaw=false;i.k={rare:1,flaw:1,cond:1};const c=r5(val(i)*rnd(.4,.6));
-  ask('قطعة نادرة طاحت بالحراج',`سيارة توها وصلت، وصاحبها مستعجل يبيع ${ITEMS[t].n}: ${ITEMS[t].rare}. يبي ${sar(c)}.`,[[`اشترها بـ ${fmt(c)}`,()=>{own(i,c);toast('صارت لك! سعّرها زين')},S.cash<c],['خلّها لغيرك',()=>{}]],pic(t))},
- auction(){const t=pick(['rug','watch','cam','dallah','smart']),i=mk(t);i.k={cond:1};auc={i,cur:r5(val(i)*.3),lim:val(i,1)*rnd(.6,1.15),me:false};aucShow('الدلّال فتح المزاد. من يزيد؟')},
+  ask('قطعة نادرة طاحت بالحراج',`<b>${ITEMS[t].n}: ${ITEMS[t].rare}</b><br>${talk('you','truck',c)}`,[[`اشترها بـ ${fmt(c)}`,()=>{own(i,c);me('got')},S.cash<c],['خلّها لغيرك',()=>{}]],pic(t))},
+ auction(){const t=pick(['rug','watch','cam','dallah','smart']),i=mk(t);i.k={cond:1};auc={i,cur:r5(val(i)*.3),lim:val(i,1)*rnd(.6,1.15),me:false};aucShow(talk('majid','auc'))},
  angry(){const c=S.cheap;if(!c)return;S.cheap=null;const s=SELLERS.find(x=>x.id==c.s),d=r5(c.d*.5);
-  ask(`${s.n} يدوّرك!`,`«${ITEMS[c.t].n} اللي شريته مني يسوى أكثر! ضحكت عليّ؟» يبي منك ${sar(d)} زيادة.`,[[`راضِه بـ ${fmt(d)}`,()=>{S.cash-=d;rep(4);toast('كبرت بعينه، سمعتك زادت')},S.cash<d],['البيع بيع يا عم',()=>{rep(-3);S.stock[s.id].forEach(i=>{i.pat=Math.max(1,i.pat-2)});toast('زعل عليك، وصبره قل اليوم')}]],face(s.id,s.look,-1))},
+  ask(`${s.n} يدوّرك!`,`<b>${ITEMS[c.t].n}</b><br>«${talk(s.id,'mad',d)}»`,[[`راضِه بـ ${fmt(d)}`,()=>{S.cash-=d;rep(4);me('fair')},S.cash<d],['البيع بيع يا عم',()=>{rep(-3);S.stock[s.id].forEach(i=>{i.pat=Math.max(1,i.pat-2)});me('unfair')}]],face(s.id,s.look,-1))},
  vip(){const i=pick(S.inv);if(!i)return;const c=r5(val(i,1)*rnd(1.2,1.7));
-  ask('زبون ما كان على البال',`«أدوّر ${ITEMS[i.t].n} من زمان! أعطيك ${sar(c)} الحين.» أنت شاريه بـ ${fmt(i.paid)}.`,[[`بعه بـ ${fmt(c)}`,()=>{sold(i,c)}],['لا، بخلّيه',()=>{}]],cface({f:draw('folk',FOLK.length)},1))}
+  const who=pick(['fahad','rashid','noura','bakhit']),f=FL.findIndex(x=>x.id==who);
+  ask(`${FL[f].n} يبي ${ITEMS[i.t].n}`,`«${talk(FL[f].id,'vip',c)}»<br>شاريه بـ ${fmt(i.paid)}.`,[[`بعه بـ ${fmt(c)}`,()=>{sold(i,c)}],['لا، بخلّيه',()=>{}]],cface({f},1))}
 };
 function aucShow(m){const a=auc,nx=r5(Math.max(a.cur*1.12,a.cur+5));
  ask(`مزاد على ${ITEMS[a.i.t].n}`,`<p>${m}</p><p class="kv">الحالة ${CN[a.i.cond]}، وسعر النظيف بالسوق ${range(a.i)}</p><div class="pr"><span>السومة الحالية</span><b>${fmt(a.cur)}</b></div>`,[[`سُم ${fmt(nx)}`,()=>{a.cur=nx;const up=r5(Math.max(nx*1.12,nx+5));
-   if(up<a.lim&&ch(.85)){a.cur=up;aucShow(pick(['واحد من ورا رفع يده وزاد عليك!','التاجر اللي جنبك ما تركها لك.','«عليّ!» قالها رجال لابس نظارة.']))}
-   else{own(a.i,nx);note('الله يبارك لك!',`رسا عليك المزاد بـ ${sar(nx)}.`,pic(a.i.t))}},S.cash<nx],['انسحب',()=>{toast('راحت لغيرك')}]],pic(a.i.t))}
+   if(up<a.lim&&ch(.85)){a.cur=up;aucShow(talk('majid',pick(['auc1','auc2','auc3'])))}
+   else{own(a.i,nx);note('الله يبارك لك!',talk('majid','auc4',nx),pic(a.i.t))}},S.cash<nx],['انسحب',()=>{me('lost')}]],pic(a.i.t))}
 function maybe(p=.3){if(modal||S.t>=DAY||S.ev>=3||S.t-S.lastEv<40||!ch(p))return;
  const pool=['secret','rare','auction',...(S.cheap?['angry','angry','angry']:[]),...(S.inv.length?['vip']:[])];EV[pick(pool)]();if(modal){S.ev++;S.lastEv=S.t;Snd.event()}}
 function endDay(){const L=LEVELS[S.lv],f=Math.min(S.cash,L.fee),g=S.led;S.cash-=f;const net=g.sell-g.buy-f;
- let help='';if(S.cash<40&&!S.inv.length){S.cash+=150;help='<p>أبو سعد شاف حالك وعطاك 150 ريال: «ابدأ من جديد يا وليدي، كلنا طحنا.»</p>'}
- cust=[];ask(`خلصت الجمعة ${S.day}`,`<dl><dt>بعت ${g.n} قطع بـ</dt><dd>${fmt(g.sell)}</dd><dt>شريت بـ</dt><dd>${fmt(g.buy)}</dd><dt>إيجار البسطة</dt><dd>${fmt(f)}</dd><dt>الفرق في جيبك</dt><dd dir="ltr" class="${net<0?'bad':'good'}">${net>0?'+':''}${fmt(net)}</dd></dl>${help}<p class="kv">الجمعة الجاية تجي بضاعة جديدة عند الكل.</p>`,[['ابدأ الجمعة الجاية',()=>{}]],img('m-'+S.lv,300,155,()=>mineIn(S.lv)));
+ let help='';if(S.cash<40&&!S.inv.length){S.cash+=150;help='<p>أبو سعد شاف حالك وعطاك 150 ريال: «'+talk('saad','help')+'»</p>'}
+ cust=[];const dt=talk('you','day',0,1);ask(`خلصت الجمعة ${S.day}`,`<dl><dt>بعت ${g.n} قطع بـ</dt><dd>${fmt(g.sell)}</dd><dt>شريت بـ</dt><dd>${fmt(g.buy)}</dd><dt>إيجار البسطة</dt><dd>${fmt(f)}</dd><dt>الفرق في جيبك</dt><dd dir="ltr" class="${net<0?'bad':'good'}">${net>0?'+':''}${fmt(net)}</dd></dl>${help}<p class="kv">${dt}</p>`,[['ابدأ الجمعة الجاية',()=>{}]],img('m-'+S.lv,300,155,()=>mineIn(S.lv)));
  S.day++;S.t=0;S.ev=0;S.lastEv=0;S.led={buy:0,sell:0,n:0};restock();V={v:'market',z:0}}
 function after(){ // بعد كل حركة
  if(modal)return;
- if(!S.won&&S.lv==3&&S.rep>=140){S.won=1;Snd.event();ask('صرت شيخ الحراج!',`من 300 ريال إلى أكبر محل وأشهر تاجر، في ${S.day} جمعة. في حراج الجمعة، الشاطر يشتري برخيص ويبيع بغالي!`,[['كمّل اللعب',()=>{}]],face('you',YOU,1));return}
+ if(!S.won&&S.lv==3&&S.rep>=140){S.won=1;Snd.event();ask('صرت شيخ الحراج!',`${talk('you','win',0,1)}<br>من 300 ريال إلى أكبر محل، في ${S.day} جمعة.`,[['كمّل اللعب',()=>{}]],face('you',YOU,1));return}
  if(S.t>=DAY&&!cust.some(c=>!c.done)&&V.v!='item'){endDay();return}
 }
 
@@ -133,16 +140,16 @@ function deal(i,p){const s=curS();if(p>S.cash)return;const g=S.stock[s.id];g.spl
 function lose(i,s,n=1){i.pat-=n;if(i.pat<=0){speak(s,'no',0,-1);Snd.bad();return true}}
 const A={
  go(v){const from=V.v;if(v!='mine'&&v!='inv')cust=[];if(v=='stall'){V={v,s:V.s};warm(V.s)}else V={v,z:V.z||0};if(v=='market'&&(from=='stall'||from=='mine'))maybe()},
- zone(){if(!V.z&&S.rep<8){toast(`صف التحف يبي سمعة 8، وأنت عندك ${S.rep}`);return}V={v:'market',z:V.z?0:1}},
+ zone(){if(!V.z&&S.rep<8){toast(talk('you','zone')+` المطلوب 8، وعندي ${S.rep}`);return}V={v:'market',z:V.z?0:1}},
  enter(id){spend(5);V={v:'stall',s:id,z:V.z};speak(curS(),'greet')},
- look(id){const s=V.s;V={v:'item',s,z:V.z,i:+id};const i=curI();if(i.pat<=0)say='قلت لك ما أبيعه لك.',mood=-1;else if(i.asked)speak(curS(),'ask',i.ask);else{const t=ITEMS[i.t],o=t.o==s;say=o?t.say:'تفضّل، اسأل.';mood=0;if(o)Snd.voice(`${s}_item_${i.t}`)}},
+ look(id){const s=V.s;V={v:'item',s,z:V.z,i:+id};const i=curI();if(i.pat<=0)say=talk(s,'sold'),mood=-1;else if(i.asked)speak(curS(),'ask',i.ask);else{const t=ITEMS[i.t],o=t.o==s;mood=0;if(o)say=t.say,Snd.voice(`${s}_item_${i.t}`);else say=talk(s,'ask0')}},
  ask(){const i=curI();i.asked=1;spend(2);speak(curS(),'ask',i.ask)},
  cond(){const i=curI(),s=curS();i.used.cond=1;spend(2);const truth=ch(s.honest);if(truth){i.k.cond=1;i.k.flaw=1;speak(s,i.flaw?'flaw':['worn','mid','good'][i.cond])}else speak(s,i.cond==0&&!i.flaw?'worn':pick(['good','mid']),0,1)},
  inspect(){const i=curI(),T=S.tools,o=[];i.used.ins=T.length+1;spend(5);const el=ITEMS[i.t].el;
-  if(T.includes('lens')||ch(.4)){i.k.cond=1;o.push('بانت لك حالتها')}
-  if(el?T.includes('meter'):T.includes('lens')){i.k.flaw=1;o.push(i.flaw?'لقيت فيها عيب':'ما فيها عيب')}
-  if(T.includes('loupe')){i.k.rare=1;o.push(i.rare?'وطلعت نادرة!':'وهي قطعة عادية')}
-  toast(o.join('، ')||'ما بان لك شي. تحتاج عدة فحص')},
+  if(T.includes('lens')||ch(.4)){i.k.cond=1;o.push('cond')}
+  if(el?T.includes('meter'):T.includes('lens')){i.k.flaw=1;o.push(i.flaw?'bad':'ok')}
+  if(T.includes('loupe')){i.k.rare=1;o.push(i.rare?'rareyes':'rareno')}
+  if(!o.length)o.push('nothing');Snd.voice(o.map(k=>'you_'+k));toast(o.map(k=>TALK.you[k]).join(' '))},
  step(d){const e=$('sl');e.value=+e.value+ +d;$('out').textContent=fmt(e.value);return true},
  offer(){const i=curI(),s=curS(),o=+$('sl').value;spend(3);i.r++;
   if(o>=i.ask||(o>=i.min&&(o>=i.ask*.8||i.r>1||ch(.5))))return deal(i,o);
@@ -156,22 +163,22 @@ const A={
   if(k=='walk'){if(ch(s.walk)){i.min=r5(i.min*.93);i.ask=Math.max(i.min,r5(i.ask*.82));speak(s,'come',i.ask,1)}else{i.pat=Math.max(1,i.pat-1);speak(s,'go')}}
   if(k=='last'){i.ask=Math.min(i.ask,r5(i.min*rnd(1.03,1.15)));i.pat=1;speak(s,'last',i.ask)}},
  own(id){V={v:'own',i:+id}},
- list(){const i=curI();i.price=+$('sl').value;V={v:'mine'};toast('انعرض للبيع')},
+ list(){const i=curI();i.price=+$('sl').value;V={v:'mine'};me('list')},
  unlist(){const i=curI();i.price=0;cust=cust.filter(c=>c.i!=i.id);V={v:'mine'}},
- fix(){const i=curI();S.cash-=r5(ITEMS[i.t].base*.12);i.flaw=false;spend(15);Snd.buy();toast('رجعت تشتغل!')},
- up(){const n=LEVELS[S.lv+1];if(S.cash<n.c)return;S.cash-=n.c;S.lv++;rep(5);Snd.event();toast(`مبروك! صار عندك ${n.n}`)},
+ fix(){const i=curI();S.cash-=r5(ITEMS[i.t].base*.12);i.flaw=false;spend(15);Snd.buy();me('fix')},
+ up(){const n=LEVELS[S.lv+1];if(S.cash<n.c)return;S.cash-=n.c;S.lv++;rep(5);Snd.event();me('up')},
  tool(id){const t=TOOLS.find(x=>x.id==id);if(S.cash<t.c)return;S.cash-=t.c;S.tools.push(id);Snd.buy()},
  worker(){if(S.cash<700)return;S.cash-=700;S.worker=1;Snd.buy()},
- end(){ask('تروّح الحين؟','باقي وقت في الحراج. إذا روّحت ما ترجع إلا الجمعة الجاية.',[['إيه، سكّر البسطة',()=>{endDay();return true}],['لا، بقعد',()=>{}]])},
+ end(){ask('تروّح الحين؟',talk('you','leave'),[['إيه، سكّر البسطة',()=>{endDay();return true}],['لا، بقعد',()=>{}]])},
  call(){spend(15);let late=0,n=1+(Math.random()*2|0)+(S.rep>30?1:0);const taken=cust.map(c=>c.i);const l=listed().filter(i=>!taken.includes(i.id)).sort(()=>Math.random()-.5);
   for(const i of l){if(cust.length>=3||n--<=0)break;let f;do f=draw('folk',FOLK.length);while(cust.some(c=>c.f==f));const d=ID[FL[f].id],slot=[0,1,2].find(x=>!cust.some(c=>c.slot==x)),dur=RM.matches?0:(160+(3-slot)*200)/250*1000;
    const blind=i.flaw&&ch(.6);warm(FL[f].id);cust.push({i:i.id,f,d,slot,dur,t0:performance.now()+(RM.matches?0:300+late++*900),max:r5(val(i,blind)*rnd(.85,1.25)*d.mx*(1+Math.min(.15,S.rep/1000))),pat:d.pat,offer:0})}
   if(late)Snd.steps(cust.at(-1).dur/1000+late*.9)
-  const h=draw('shout',SHOUT.length);Snd.voice(`you_call_${h+1}`);toast(l.length?`«${SHOUT[h]}»`:'ما جاك أحد جديد. اخدم اللي قدامك')},
+  if(!l.length)return me('empty');const h=draw('shout',SHOUT.length);Snd.voice(`you_call_${h+1}`);toast(`«${SHOUT[h]}»`)},
  serve(x){if(performance.now()<cust[x].t0+cust[x].dur)return true;$('toast').textContent='';V={v:'cust',c:+x};const c=cust[x],i=S.inv.find(k=>k.id==c.i);if(c.offer){c.offer=Math.min(c.offer,i.price);return cs('offer',c.offer)}
   if(c.max<i.price*.5){c.done=1;return cs('far',0,-1)}
   const full=c.max>=i.price&&ch(.45);c.offer=full?i.price:Math.min(i.price,r5(c.max*rnd(...c.d.op)));
-  cs(i.rare?'rare':'hi',0,full||i.rare?1:c.d.md);say+=full?` ${sar(c.offer)}؟ تم.`:` أعطيك ${sar(c.offer)}.`},
+  {const w=FL[c.f].id;cs(i.rare?'rare':'hi',0,full||i.rare?1:c.d.md,full?[...num(w,c.offer),w+'_tm']:[w+'_give',...num(w,c.offer)])}say+=full?` ${sar(c.offer)}؟ تم.`:` أعطيك ${sar(c.offer)}.`},
  gone(){leave(cust[V.c]);cust.splice(V.c,1);V={v:'mine'}},
  cyes(){csell(cust[V.c].offer)},
  ccount(){const c=cust[V.c],p=+$('sl').value;spend(2);if(p<=c.max){cs('yes',0,1);csell(p);return}
@@ -182,11 +189,11 @@ const A={
  settings(){const t=k=>S.snd[k]?'شغّالة':'مقفّلة';ask('الإعدادات','<p>تقدمك محفوظ في هذا الجهاز.</p>',[['كمّل اللعب',()=>{}],[`الموسيقى ${t('music')}`,()=>{S.snd.music=!S.snd.music;Snd.set(S.snd);A.settings()}],[`الأصوات ${t('fx')}`,()=>{S.snd.fx=!S.snd.fx;Snd.set(S.snd);A.settings()}],['ابدأ من الصفر',()=>{ask('تمسح كل شي؟','بترجع بـ 300 ريال وفرشة على الأرض.',[['لا، خلّه',()=>{}],['إيه، امسح',()=>{const s=S.snd;fresh();S.snd=s;S.intro=1;V={v:'market',z:0}}]])}]])},
  opt(n){const o=modal.o[n];modal=null;return o[1]()&&0}
 };
-function cs(k,p,m=0){const c=cust[V.c],l=FL[c.f];const n=draw(l.id+k,l[k].length);say=fill(l[k][n],p);mood=m;Snd.voice(`${l.id}_${k}_${n+1}`)}
+function cs(k,p,m=0,more){line(FL[cust[V.c].f],k,p,m,more)}
 function leave(c,t){gone=gone.filter(x=>performance.now()<x.t0+x.dur);if(RM.matches)return;gone.push({f:c.f,slot:c.slot,m:t?1:-1,t,t0:performance.now(),dur:(160+(3-c.slot)*200)/250*1000});Snd.steps(1.8)}
 function csell(p){const c=cust[V.c],i=S.inv.find(x=>x.id==c.i),gain=p-i.paid;sold(i,p);leave(c,i.t);cust.splice(V.c,1);V={v:'mine'};
- if(i.flaw&&i.k.flaw&&!c.told&&ch(.45)){rep(-4);Snd.bad();Snd.voice(`${FL[c.f].id}_angry_1`);note('رجع لك الزبون معصّب!',`${FL[c.f].n}: «${FL[c.f].angry[0]}» كنت تدري بالعيب وما علّمته. انتشر الكلام في الحراج ونقصت سمعتك 4.`,cface(c,-1))}
- else{toast(gain>=0?`ربحت ${sar(gain)}`:`خسرت ${sar(-gain)}`);maybe(.12)}}
+ if(i.flaw&&i.k.flaw&&!c.told&&ch(.45)){rep(-4);Snd.bad();Snd.voice([`${FL[c.f].id}_angry_1`,'you_shame']);note('رجع لك الزبون معصّب!',`${FL[c.f].n}: «${FL[c.f].angry[0]}» ${TALK.you.shame}`,cface(c,-1))}
+ else{me(gain>=0?'gain':'loss',Math.abs(gain),1);maybe(.12)}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
  const j=b.dataset.a.indexOf(':'),k=j<0?b.dataset.a:b.dataset.a.slice(0,j),v=j<0?undefined:b.dataset.a.slice(j+1);
@@ -197,7 +204,7 @@ function fit(){let w=innerWidth,h=innerHeight;const rot=h>w&&matchMedia('(pointe
 addEventListener('resize',fit);fit();
 function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(s&&s.v==1)S=s;else fresh();Snd.set(S.snd);
- if(!S.intro){S.intro=1;ask('حراج الجمعة','<p>أول مرة تدخل الحراج، وفي جيبك 300 ريال. ادخل على بسطة، اسأل عن السعر، وفاوض. بعدها سعّر الغرض في بسطتك وبعه بأغلى.</p><p><b>الشاطر يشتري برخيص ويبيع بغالي!</b></p>',[['ادخل الحراج',()=>{}]],face('you',YOU,1))}
+ if(!S.intro){S.intro=1;ask('حراج الجمعة','<p>'+TALK.you.intro+'</p><p><b>الشاطر يشتري برخيص ويبيع بغالي!</b></p>',[['ادخل الحراج',()=>{Snd.voice('you_intro')}]],face('you',YOU,1))}
  render();try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

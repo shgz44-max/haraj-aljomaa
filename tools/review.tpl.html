@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تجربة أصوات الحراج</title>
+<meta name="claude:search" content="Voice review page for the Arabic game حراج الجمعة. Pick a voice for one character, compare three pronunciations of five lines, then play every line in the game and mark the ones that sound too formal. Sand and red market styling.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e5bd7c;color:#2b1a12;font:500 16px/1.45 Tajawal,Tahoma,sans-serif;color-scheme:light}
+h1,h2,summary{font-family:Lalezar,sans-serif;font-weight:400;line-height:1.1;margin:0}
+header{background:#a3222a;color:#fff;padding:22px max(16px,calc(50vw - 560px));border-bottom:4px solid #2b1a12}
+h1{font-size:38px}header p{margin:6px 0 0;max-width:60ch}
+main{max-width:1152px;margin:auto;padding:18px 16px 130px}
+section{margin-bottom:28px}h2{font-size:29px}section>p{margin:4px 0 10px;max-width:62ch}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:#fff6e2;border:3px solid #2b1a12;border-radius:14px;padding:11px 12px;display:grid;gap:8px;align-content:start}
+.card p{margin:0}.r{display:flex;gap:7px;flex-wrap:wrap}.r button{flex:1}
+.jb{grid-template-columns:96px minmax(0,1fr);padding:0;overflow:hidden}
+.pic{background:#1f5f86;display:flex;align-items:end}.pic img{width:100%;height:auto;display:block}
+.tx{padding:12px;display:grid;align-content:center}
+button{font:800 15px Tajawal,sans-serif;min-height:44px;padding:4px 12px;border-radius:9px;border:2.5px solid #2b1a12;background:#f3e6c8;color:#2b1a12;cursor:pointer}
+.pl{background:#1f5f86;color:#fff}.on{background:#ffc53d;color:#2b1a12}
+[aria-pressed=true].ok{background:#2f7a45;color:#fff}[aria-pressed=true].no{background:#a3222a;color:#fff}
+button:focus-visible,summary:focus-visible{outline:3px solid #a3222a;outline-offset:2px}
+details{background:#fff6e2;border:3px solid #2b1a12;border-radius:12px;margin-bottom:8px}
+summary{padding:10px 13px;font-size:21px;cursor:pointer}
+.ln{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:6px 10px;border-top:1.5px solid #d9bd8a}
+footer{position:fixed;inset-inline:0;bottom:0;background:#2b1a12;color:#ffe7ae;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center}
+textarea{display:block;width:100%;height:110px;margin-top:8px;font-size:16px}
+</style></head><body>
+<header><h1>تجربة أصوات الحراج</h1><p>ثلاث خطوات: اختر صوت جابر، واختر طريقة النطق، وعلّم على الجمل اللي تنقال بالفصحى. بعدها انسخ النتيجة وأرسلها لي.</p></header>
+<main>
+<section><h2>1. صوت جابر الورشة</h2><p>أربعة أصوات بدل الصوت المصري. الجملة: «حيّ الله من جانا، قل وش تبي. هذا سعره. تبي ولا ما تبي؟»</p><div class="g" id="a"></div></section>
+<section><h2>2. طريقة النطق</h2><p>نفس الجملة بثلاث طرق. الأولى هي الموجودة، والثانية تسكّن آخر الكلمة، والثالثة تسكّن وتنطق القاف بالعامي.</p><div class="g" id="b"></div><div class="card" style="margin-top:12px"><p><b>أي طريقة أعتمد؟</b></p><div class="r" id="m"></div></div></section>
+<section><h2>3. الجمل الفصيحة</h2><p>افتح الشخصية، اسمع، وعلّم «فصحى» على اللي ما يعجبك نطقها. ما تحتاج تسمع الكل مرة وحدة، اختياراتك تنحفظ.</p><div id="c"></div></section>
+</main>
+<footer><span id="n" role="status"></span><button id="cp">انسخ النتيجة</button></footer>
+<script src="data.js"></script><script src="art.js"></script><script src="voices.js"></script><script src="sound.js"></script>
+<script>{
+const W=__WHO__,D=__D__,L='أبجد',K='haraj-cast-4',$=i=>document.getElementById(i);
+let s={bad:[]},cur;
+try{s=JSON.parse(localStorage.getItem(K))||s}catch(e){}
+const jl=SELLERS.find(x=>x.id=='jaber').look;
+const play=(f,l)=>`<button class="pl" data-f="${f}">${l}</button>`;
+$('a').innerHTML=[0,1,2,3].map(i=>`<div class="card jb"><div class="pic">${face('jaber',jl,0)}</div><div class="tx"><div class="r">${play('jab_'+i,'اسمع '+L[i])}<button class="ok" data-k="jab" data-v="${L[i]}">اختر ${L[i]}</button></div></div></div>`).join('')+'<div class="card"><button class="no" data-k="jab" data-v="ولا واحد">ولا واحد</button></div>';
+$('b').innerHTML=D.map(d=>`<div class="card"><p><b>${d[1]}:</b> «${d[2]}»</p><div class="r">${[0,1,2].map(m=>play(d[0]+'_'+m,'الطريقة '+(m+1))).join('')}</div></div>`).join('');
+$('m').innerHTML=[1,2,3].map(m=>`<button class="ok" data-k="way" data-v="${m}">الطريقة ${m}</button>`).join('');
+$('c').innerHTML=W.map(w=>`<details><summary>${w[0]} (${w[1].length} جملة)</summary>${w[1].map(l=>`<div class="ln"><button class="pl" data-g="${l[0]}">اسمع</button><span>${l[1]}</span><button class="no" data-bad="${l[0]}">فصحى</button></div>`).join('')}</details>`).join('');
+const upd=()=>{
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',s[b.dataset.k]==b.dataset.v));
+ document.querySelectorAll('[data-bad]').forEach(b=>b.setAttribute('aria-pressed',s.bad.includes(b.dataset.bad)));
+ $('n').textContent=`جابر: ${s.jab||'؟'}، النطق: ${s.way||'؟'}، فصحى: ${s.bad.length}`;
+ try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}
+};
+const au=new Audio(),lit=b=>{cur?.classList.remove('on');cur=b;b.classList.add('on')};
+au.onended=()=>cur?.classList.remove('on');
+Snd.set({music:false,fx:true});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.f){Snd.voice([]);lit(b);au.src='voices/'+d.f+'.mp3';au.play().catch(()=>{$('n').textContent='ما اشتغل الصوت، جرّب مرة ثانية'});return}
+ if(d.g){au.pause();lit(b);Snd.voice(d.g);return}
+ if(d.k)s[d.k]=d.v;
+ if(d.bad)s.bad=s.bad.includes(d.bad)?s.bad.filter(x=>x!=d.bad):[...s.bad,d.bad];
+ upd();
+ if(b.id=='cp'){
+  const t='جابر: '+(s.jab||'ما اخترت')+'\nالنطق: '+(s.way||'ما اخترت')+'\nفصحى: '+(s.bad.join(' ')||'لا شي');
+  try{await navigator.clipboard.writeText(t);$('n').textContent='انتسخت، الصقها في المحادثة'}
+  catch(x){let a=document.querySelector('textarea');if(!a){a=document.createElement('textarea');document.querySelector('header').append(a)}a.value=t;scrollTo(0,0);a.focus();a.select()}
+ }
+});
+upd()}</script></body></html>
