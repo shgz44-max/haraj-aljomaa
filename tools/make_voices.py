@@ -16,7 +16,7 @@ KEY = os.environ.get('ELEVENLABS_API_KEY', 'set-by-proxy')
 MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
 # توجيه الأداء، يفهمه موديل v3 ولا ينطقه
 TAG = {'فرحان الضحّاك': '[laughs]', 'عصام المعصّب': '[angry]', 'شاكر الموسوس': '[whispers]', 'وليد': '[excited]',
-       'سامي المصوّر': '[excited]', 'ماجد السمسار': '[excited]', 'ناصر الطفران': '[sighs]', 'أنت (اللاعب)': '[cheerfully]'}
+       'سامي المصوّر': '[excited]', 'ماجد السمسار': '[excited]', 'ناصر الطفران': '[sighs]'}
 MOOD = {'رجع معصّب': '[angry]', 'زعل ورفض': '[angry]', 'سومك قليل مرة': '[annoyed]'}
 
 def call(path, body=None):
