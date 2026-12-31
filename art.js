@@ -88,6 +88,8 @@ function faceIn(l,mood=0){
  if(h=='slick')s+=P(`M${a(wb+2)} 108Q${a(wb+12)} ${T-14} 112 ${T-16}Q${b(wb+14)} ${T-22} ${b(wb+4)} 108Q${b(wb-4)} 82 146 80Q112 88 92 78Q${a(wb-4)} 86 ${a(wb+2)} 108z`,l.hair,W2)+L(`M100 ${T-6}Q118 60 148 72M88 ${T+4}Q106 66 128 76`,2.4,mixc(l.hair,'#ffffff',.4),.8);
  if(h=='bald')s+=[-34,-22,-10,2,14,26,36].map((x,i)=>L(`M${120+x} ${T+Math.abs(x)*.28+3}q${x*.12}-9 ${x*.25}-${15-i%3*3}`,2.6)).join('')+`<ellipse cx="100" cy="${T+16}" rx="13" ry="7" fill="#fff" opacity=".35" transform="rotate(-20 100 ${T+16})"/>`;
  return d+`<g filter="url(#ink)">${s}</g>`}
+// شخص كامل يمشي في الحراج
+const manIn=l=>P('M84 505q-24 4-28 20h52l4-20zM156 505q24 4 28 20h-52l-4-20z','#3a2618',W2)+P('M34 262Q28 400 46 508H194Q212 400 206 262z',l.cloth,W2)+P('M120 300V500','none','stroke="#2b1a12" stroke-width="2.4" opacity=".35"')+faceIn(l,0);
 const face=(id,l,mood=0,c='')=>img(`f-${id}-${mood}`,240,290,()=>faceIn(l,mood),c);
 
 /* ---------- الخلفيات ---------- */

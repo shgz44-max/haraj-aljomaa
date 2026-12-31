@@ -25,6 +25,7 @@ const Snd=(()=>{
  return {init,set,
   tap:go(t=>tone(520,t,.06,.2,'triangle',380)),
   buy:go(t=>[523,659,784].forEach((f,i)=>tone(f,t+i*.08,.22,.3,'triangle'))),
+  hit:go(t=>{tone(880,t,.09,.3,'triangle',1320);tone(1760,t+.06,.16,.2,'sine')}),
   sell:go(t=>{[988,1319,1568,2093].forEach((f,i)=>tone(f,t+i*.06,.35,.2,'sine'))}),
   bad:go(t=>tone(210,t,.35,.3,'sawtooth',90)),
   event:go(t=>[392,392,587].forEach((f,i)=>tone(f,t+i*.13,.25,.3,'square'))),
