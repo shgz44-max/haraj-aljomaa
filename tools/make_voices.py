@@ -16,7 +16,7 @@ KEY = os.environ.get('ELEVENLABS_API_KEY', 'set-by-proxy')
 MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
 # توجيه الأداء، يفهمه موديل v3 ولا ينطقه
 TAG = {'فرحان الضحّاك': '[laughs]', 'عصام المعصّب': '[angry]', 'شاكر الموسوس': '[whispers]', 'وليد': '[excited]',
-       'سامي المصوّر': '[excited]', 'ماجد السمسار': '[excited]', 'ناصر الطفران': '[sighs]', 'أنت (اللاعب)': '[shouting]'}
+       'سامي المصوّر': '[excited]', 'ماجد السمسار': '[excited]', 'ناصر الطفران': '[sighs]', 'أنت (اللاعب)': '[cheerfully]'}
 MOOD = {'رجع معصّب': '[angry]', 'زعل ورفض': '[angry]', 'سومك قليل مرة': '[annoyed]'}
 
 def call(path, body=None):
@@ -31,6 +31,12 @@ def call(path, body=None):
         except OSError:
             if n == 5: raise
         time.sleep(2 ** n)
+
+def render(v, text, dst):
+    # ننزّل بجودة عالية، ثم نوحّد مستوى الصوت بين الشخصيات (وطبقة الصوت لو محددة)
+    d = call(f"/v1/text-to-speech/{v['id']}?output_format=mp3_44100_128", {'text': text, 'model_id': MODEL})
+    k = v.get('pitch', 1); af = f'aresample=44100,asetrate={44100*k},aresample=44100,atempo={1/k},' if k != 1 else ''
+    subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-y', '-loglevel', 'error', '-i', '-', '-af', af + 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '80k', '-f', 'mp3', str(dst)], input=d, check=True)
 
 def manifest():
     ids = sorted(p.stem for p in OUT.glob('*.mp3'))
@@ -61,14 +67,10 @@ def main():
     def one(r):
         tag = (MOOD.get(r[3]) or TAG.get(r[0], '')) if MODEL == 'eleven_v3' else ''
         try:
-            d = call(f'/v1/text-to-speech/{vm[r[0]]['id']}?output_format=mp3_44100_64', {'text': (tag + ' ' + r[4]).strip(), 'model_id': MODEL})
-            tmp = OUT / (r[5] + '.part'); tmp.write_bytes(d); k = vm[r[0]].get('pitch', 1)
-            if k != 1:  # يغيّر طبقة الصوت بدون سرعته
-                raw = OUT / (r[5] + '.raw'); tmp.rename(raw)
-                subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-y', '-loglevel', 'error', '-i', raw, '-af', f'aresample=44100,asetrate={44100*k},aresample=44100,atempo={1/k}', '-b:a', '64k', '-f', 'mp3', tmp], check=True); raw.unlink()
+            tmp = OUT / (r[5] + '.part'); render(vm[r[0]], (tag + ' ' + r[4]).strip(), tmp)
             tmp.rename(OUT / (r[5] + '.mp3')); return None
         except Exception as e: return f'{r[5]}: {e}'
     with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as ex: bad = [x for x in ex.map(one, todo) if x]
     manifest()
     print(len(todo) - len(bad), 'تم،', len(bad), 'فشل'); [print(b) for b in bad[:10]]
-main()
+if __name__ == '__main__': main()
