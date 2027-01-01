@@ -6,9 +6,9 @@ const PLACES=[
  {n:'الساحة',rep:0,rare:.07,g:5,L:[{id:'saad',t:'kiosk',x:20.5,w:21.5,y:236},{id:'majid',t:'kiosk',x:43,w:21.5,y:236},{id:'jaber',t:'kiosk',x:65.5,w:21.5,y:236},{id:'umw',t:'mat',pose:'sit',x:3,w:28,y:385},{id:'saleh',t:'mat',pose:'lean',x:69,w:28,y:385}]},
  // زقاق: صف يمين وصف يسار، وبالوسط تمثال شيخ السوق
  {n:'الزقاق المظلل',rep:8,u:3,rare:.17,g:9,L:[
-  {id:'saad',bay:[318,402],x:32,w:8,t:88,b:262,y:226,sy:112,fy:247,k:.172,px:58},{id:'majid',x:60,w:8,r:1,bay:[318,402],t:88,b:262,y:226,sy:112,fy:247,k:.175,px:60},
-  {id:'saleh',x:18,w:12,bay:[178,304],t:58,b:308,y:276,sy:96,fy:290,k:.235,px:52},{id:'jaber',x:70,w:12,r:1,bay:[178,304],t:58,b:308,y:280,sy:96,fy:300,k:.25,px:58},
-  {id:'umw',x:0,w:16,bay:[2,162],t:22,b:372,y:290,sy:93,fy:366,k:.3,px:60}]},
+  {id:'saad',bay:[318,402],x:32,w:8,t:88,b:262,y:226,sy:106},{id:'majid',x:60,w:8,r:1,bay:[318,402],t:88,b:262,y:226,sy:106},
+  {id:'saleh',x:18,w:12,bay:[178,304],t:58,b:308,y:276,sy:91},{id:'jaber',x:70,w:12,r:1,bay:[178,304],t:58,b:308,y:280,sy:91},
+  {id:'umw',x:0,w:16,bay:[2,162],t:22,b:372,y:290,sy:82}]},
  {n:'سوق الليل',rep:35,u:8,rare:.11,night:1,g:12,L:[{id:'saad',t:'truck',x:3,w:31,y:236},{id:'majid',t:'cont',x:39,w:22,y:236},{id:'jaber',t:'truck',x:66,w:31,y:236,flip:1},{id:'umw',t:'cart',x:5,w:22.5,y:388},{id:'saleh',t:'tent',x:72,w:23.5,y:388}]}
 ];
 // لوحة كل بايع
@@ -115,29 +115,21 @@ const plnIn=c=>`<defs><radialGradient id="pg"><stop offset="0" stop-color="#ffe9
 const SHK={skin:'#b98a45',shape:'wide',nose:'hook',head:'ghutra',headc:'#d2a75c',beard:'#9a6f33',brow:'#7d5826',cloth:'#a97b3b',vest:'#8a6029',lid:.3,old:1,blen:22};
 const statIn=()=>`<g transform="translate(80 262)">${shade(72)}${P('M-62 0V-16H62V0z','#a89a88',OL)+P('M-52-16V-28H52V-16z','#c2b5a2',OL)+P('M-44-28V-86H44V-28z','#b5a794',OL)+P('M28-86H44V-28H28z','#2a1410" opacity=".18',N)+P('M-52-86V-98H52V-86z','#c9bda9',OL)}<ellipse cx="0" cy="-98" rx="34" ry="5" fill="#2a1410" opacity=".35"/>${body(SHK,0,-98,.255)}${L('M39-98V-208',5,'#7d5826')+C(39,-211,6,'#d2a75c',OL)}</g>`;
 
-/* ---------- محلات الزقاق: واجهة داخل الجدار ومايلة معه ---------- */
+/* ---------- محلات الزقاق: فتحة داخل الجدار ومايلة معه، والبايع جوّاها وبنفس وجهتها ---------- */
 const wT=x=>8+x*.23,wB=x=>352-x*.31;
-function bayIn(q,s){const [a,b]=q.bay,w=b-a,c=TINT[s.id],F=(u,v)=>{const x=a+w*u;return [x-a,wT(x)+(wB(x)-wT(x))*v-q.t]},M=(...p)=>'M'+p.map(([u,v])=>F(u,v).map(n=>n.toFixed(1)).join(' ')).join('L')+'z',n=Math.max(4,w/18|0),W=w/100;
- const sh=v=>P(M([.1,v],[.9,v],[.9,v+.022],[.1,v+.022]),'#a8703c',OT),G=s.goods,it=(i,u,v,k)=>{const [x,y]=F(u,v),h=(wB(a+w*u)-wT(a+w*u))/300;return gd(G[i%G.length],x,y,k*h)};
- let t=P(M([.03,.33],[.97,.33],[.97,1],[.03,1]),mixc(c,'#3a2418',.55),OL)+P(M([.09,.36],[.91,.36],[.91,.985],[.09,.985]),mixc(c,'#150b08',.72),OT)+`<path d="${M([.09,.36],[.91,.36],[.91,.5],[.09,.5])}" fill="#000" opacity=".35"/>`;
- t+=sh(.64)+sh(.8)+[.2,.42,.64,.82].map((u,i)=>it(i,u,.64,.36)).join('')+[.17,.36,.66,.84].map((u,i)=>it(i+4,u,.8,.38)).join('');
- // مظلة قماش مخططة نازلة على الزقاق
- for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n;t+=P(M([u,.335],[v,.335],[v*1.0,.47],[u,.47]),i%2?'#fdf3dd':c,OT);const [x,y]=F(u,.47),[x2,y2]=F(v,.47);t+=P(`M${x} ${y}L${x2} ${y2}Q${(x+x2)/2+1} ${(y+y2)/2+13*W+5} ${x} ${y}z`,i%2?'#fdf3dd':c,OT)}
- t+=L(`M${F(0,.335).join(' ')}L${F(1,.335).join(' ')}`,4,'#6b3f22');
- // بضاعة على الأرض قدام الباب
- t+=[[.1,1.01,.5],[.3,1.025,.42],[.88,1.02,.46]].map(([u,v,k],i)=>it(i+8,u,v,k)).join('');
+// وضعية كل بايع: sit متربع على دكّة المحل ، std واقف ورا الطاولة. u مكانه بالعرض ، k مقاسه
+const POSE={umw:['sit',.5,.285],saleh:['sit',.52,.205],saad:['std',.5,.158],majid:['std',.5,.158],jaber:['std',.5,.232]};
+function bayIn(q,s){const [a,b]=q.bay,w=b-a,c=TINT[s.id],[ps,pu,k]=POSE[s.id],sit=ps=='sit',cv=sit?.84:.76,F=(u,v)=>{const x=a+w*u;return [x-a,wT(x)+(wB(x)-wT(x))*v-q.t]},M=(...p)=>'M'+p.map(([u,v])=>F(u,v).map(n=>n.toFixed(1)).join(' ')).join('L')+'z',n=Math.max(4,w/18|0),W=w/100;
+ const G=s.goods,sh=v=>P(M([.1,v],[.9,v],[.9,v+.02],[.1,v+.02]),'#a8703c',OT),H=u=>(wB(a+w*u)-wT(a+w*u))/300,it=(i,u,v,z)=>{const [x,y]=F(u,v);return gd(G[i%G.length],x,y,z*H(u))};
+ let t=P(M([.02,.3],[.98,.3],[.98,1],[.02,1]),mixc(c,'#3a2418',.55),OL)+P(M([.08,.32],[.92,.32],[.92,1],[.08,1]),mixc(c,'#150b08',.72),OT)+`<path d="${M([.08,.32],[.92,.32],[.92,.5],[.08,.5])}" fill="#000" opacity=".35"/><path d="${M([.08,.32],[.2,.36],[.2,1],[.08,1])}" fill="#000" opacity=".3"/>`;
+ t+=sh(.56)+sh(.7)+[.19,.81].map((u,i)=>it(i,u,.56,.36)+it(i+2,u,.7,.36)).join('')+it(4,.5,.56,.34);
+ const [px,py]=F(pu,sit?cv+.015:1.02),[,hy]=F(pu,cv);
+ t+=`<g transform="translate(${px} ${py}) skewY(-5) scale(.94 1)">${body(s.look,0,0,k,sit?'sit':'stand')}</g>`;
+ // الدكّة أو الطاولة، بنفس ميلان الجدار
+ t+=P(M([-.01,cv],[1.01,cv],[1.01,1.015],[-.01,1.015]),mixc(c,'#7a4a2a',.55),OL)+[.17,.5,.83].map(u=>P(M([u-.14,cv+(1-cv)*.38],[u+.14,cv+(1-cv)*.38],[u+.14,.985],[u-.14,.985]),mixc(c,'#4a2a18',.6),OT)).join('')+P(M([-.04,cv-.012],[1.04,cv-.012],[1.04,cv+.035],[-.04,cv+.035]),'#d09a58',OL);
+ if(!sit)t+=[[pu-.17,-1],[pu+.17,1]].map(([u,d])=>{const [x,y]=F(u,cv);return `<g transform="translate(${x} ${y-9*k}) scale(${k*1.15})">${hand(0,0,s.look.skin,d)}</g>`}).join('');
+ t+=it(5,sit?.1:.13,cv,.34)+it(6,sit?.9:.88,cv,.34);
+ // مظلة قماش مخططة
+ for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,f=i%2?'#fdf3dd':c;t+=P(M([u,.3],[v,.3],[v,.405],[u,.405]),f,OT);const [x,y]=F(u,.405),[x2,y2]=F(v,.405);t+=P(`M${x} ${y}L${x2} ${y2}Q${(x+x2)/2+1} ${(y+y2)/2+10*W+5} ${x} ${y}z`,f,OT)}
+ t+=L(`M${F(0,.3).join(' ')}L${F(1,.3).join(' ')}`,4,'#6b3f22');
  return q.r?`<g transform="translate(${w} 0) scale(-1 1)">${t}</g>`:t}
-// وضعيات البايعين، كلهم يطالعون فيك: [العرض، الطول، وين الأرض]، والرسمة
-const cut=(y,g,id)=>`<clipPath id="ct${id}"><path d="M-400-200H640V${y}H-400z"/></clipPath><g clip-path="url(#ct${id})">${g}</g>`;
-const lower=(l,x,y)=>{const c=mixc(l.cloth,'#2b1a12',.06),d=mixc(c,'#2b1a12',.38),k=l.fem?'#3a2430':'#4b2c1c';return `<g transform="translate(${x} ${y})">${P('M36 128l-8 20q-2 12 20 12t24-8v-24zM136 128l8 20q2 12-20 12t-24-8v-24z',k,W4)+P('M-4 0Q-26 8-24 34L2 132Q86 146 170 132L196 34Q198 8 176 0z',c,W4)+L('M30 44Q40 92 34 130M142 44Q132 92 138 130M86 52V134',3,d)+P('M-4 0Q-26 8-24 34 86 62 196 34 198 8 176 0z',mixc(c,'#ffffff',.1),W4)}</g>`};
-const POSE={
- // قاعدة على كرسي برا المحل
- umw:[[300,520,150,505],l=>`<ellipse cx="150" cy="504" rx="130" ry="14" fill="#1a0a08" opacity=".4"/>${P('M50 190H68V500H50zM232 190h18V500H232zM50 196H250V226H50zM50 262H250V288H50z','#a8602f',W4)}<g transform="translate(30 -30)">${cut(400,figIn(l),'u')}${P('M10 388H230V414H10z','#8a4a24',W4)}${lower(l,34,366)}${hand(70,378,l.skin,-1)+hand(170,378,l.skin,1)}</g>${P('M44 384h20v118H44zM236 384h20v118h-20z','#8a4a24',W4)}`],
- // متربع على دكّة خشب
- saleh:[[420,540,210,530],l=>`<ellipse cx="210" cy="528" rx="190" ry="12" fill="#1a0a08" opacity=".4"/>${P('M36 430h26v98H36zM358 430h26v98h-26zM196 430h26v92h-26z','#7d4320',W4)+P('M18 408H402V440H18z','#b5733a',W4)+P('M22 396H398V412H22z','#a3222a',W4)+L('M30 404l12-5 12 5 12-5 12 5 12-5 12 5 12-5M290 404l12-5 12 5 12-5 12 5 12-5 12 5 12-5',3,'#f0c04a')}<g transform="translate(90 -36)">${figIn(l,'sit')}</g>`],
- // مسند ظهره على الباب
- saad:[[340,640,170,628],l=>`<ellipse cx="176" cy="626" rx="110" ry="11" fill="#1a0a08" opacity=".4"/><g transform="rotate(-8 170 620) translate(56 4)">${figIn(l)}</g>`],
- // متكي بكوعه على طاولته
- jaber:[[400,560,200,548],l=>{const s=mixc(l.cloth,'#2b1a12',.06);return `<ellipse cx="200" cy="546" rx="190" ry="12" fill="#1a0a08" opacity=".4"/><g transform="rotate(5 200 400) translate(80 -6)">${cut(430,figIn({...l,pc:0}),'j')}</g>${P('M30 400H370V546H30z','#8a4f2a',W4)+L('M30 444H370M30 492H370M116 402V546M284 402V546',4,'#5f3318')+P('M14 376H386V404H14z','#c98a4a',W4)}${limb('M128 250Q84 330 92 368L190 372',34,s)+limb('M276 258Q318 330 304 370L208 356',34,s)+hand(196,352,l.skin,1)+hand(206,336,l.skin,-1)}`}],
- // متكي على الجهة الثانية ورجله قدام
- majid:[[340,640,170,628],l=>`<ellipse cx="164" cy="626" rx="110" ry="11" fill="#1a0a08" opacity=".4"/><g transform="rotate(8 170 620) translate(50 4)">${figIn(l)}</g>`]};
