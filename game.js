@@ -67,7 +67,7 @@ const me=(k,p,wait)=>toast(talk('you',k,p,wait));
 function line(s,k,p,m,more=[]){let n=draw(s.id+k,s[k].length);if(!Snd.ready(`${s.id}_${k}_${n+1}`)){const a=s[k].map((_,i)=>i).filter(i=>Snd.ready(`${s.id}_${k}_${i+1}`));if(a.length)n=pick(a)}const t=s[k][n];say=fill(t,p);mood=m;Snd.voice([`${s.id}_${k}_${n+1}`,...(/\{p\}/.test(t)?num(s.id,p):[]),...more])}
 const speak=(s,k,p,m=0)=>line(s,k,p,m);
 function spend(m){const a=S.t;S.t=Math.min(DAY,S.t+m);
- const wt=has('boy2')?15:30;if(S.worker&&V.v!='mine'&&V.v!='cust'&&Math.floor(a/wt)<Math.floor(S.t/wt)){const i=pick(listed()),sl=i&&val(i)*rnd(.8,1.3);if(i&&i.price<=sl){sold(i,i.price);me('boy',i.price,1)}}}
+ if(V.v!='mine'&&V.v!='cust')for(const n of BOYN){const b=BOYS[n];if(Math.floor(a/b.w)==Math.floor(S.t/b.w))continue;const i=pick(listed());if(!i||i.price>val(i)*rnd(.8,1.3)*b.up)continue;const p=Math.max(5,r5(i.price*b.net));sold(i,p);me('boy',p,1);$('toast').firstChild.classList.add('byt');$('toast').firstChild.insertAdjacentHTML('afterbegin',byF(n)+pic(i.t))}}
 function sold(i,p){S.cash+=p;S.tot+=p-i.paid;S.led.sell+=p;S.led.n++;did('sell');xp(6+Math.max(0,Math.min(20,(p-i.paid)/15)));if(p>=i.paid*2)did('double');if(isHot(i.t))did('hot');if(p>i.paid){S.f.streak++;S.f.best=Math.max(S.f.best,S.f.streak);did('streak',S.f.streak);if(S.f.streak%5==0)rep(2,'سلسلة ربح')}else S.f.streak=0;S.led.p=(S.led.p||0)+p-i.paid;if(S.f.rv?.tg&&S.f.ld!=S.day&&S.led.p>S.f.rv.tg+(S.f.rv.x||0)){S.f.ld=S.day;setTimeout(()=>{if(!modal)me('lead')},2600)}S.f.ls={t:i.t,p,c:i.cond};if(i.rare)found(i);if(!S.f.tut){S.f.tut=1;newDay()}S.inv=S.inv.filter(x=>x!==i);if(V.v!='cust')cust=cust.filter(c=>c.i!=i.id);rep(1,'بعت غرض');Snd.sell()}
 function own(i,p){S.cash-=p;i.paid=p;S.led.buy+=p;S.seen[i.t]=1;S.inv.push(i);if(i.rare&&i.k.rare)found(i);xp(3);did('buy');Snd.buy()}
 const clock=()=>{const m=420+Math.round(S.t*2.5);return `${m/60|0}:${String(m%60).padStart(2,'0')}`};
@@ -124,9 +124,9 @@ const ixf=t=>{const k=FXI[t];return FXS[k]?`<i class="ix ${k}">${[0,1,2].map(i=>
 // الصورة الكبيرة: القطعة التعبانة يبان عليها الوسخ إذا عرفت حالتها، وإذا لمستها تتحرك
 const big=(i,c='#1f6f8f')=>`<div class="pln">${img('pln'+c,240,150,()=>plnIn(c),'',2)}</div>${ribs(i)}<button class="big ${FXI[i.t]||''}" data-a="poke" aria-label="${ITEMS[i.t].n}">${pic(i.t,'','',i.k.cond&&!i.cond?1:0)}${ixf(i.t)}</button>`;
 /* ================= الإضافات (المحتوى في plus.js) ================= */
-const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),myName=()=>S.f.nm?.trim()||'بسطتي',dkk=()=>'d'+Object.values(DK).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),myName=()=>S.f.nm?.trim()||'بسطتي',dkk=()=>'d'+Object.values(DK).join('')+'b'+BOYN.join('');
 const beauty=()=>DCR.reduce((a,d)=>a+d.o[DK[d.k]].b,0);
-function plusBoot(){const f=S.f;f.dec={shade:0,mat:0,light:0,sign:0,side:0,...f.dec};f.own||=[];f.sy||={};f.rel||={};f.rr||={};f.al||={};f.cn||=0;f.gn||=0;Object.assign(DK,f.dec);seasonIn()}
+function plusBoot(){const f=S.f;BOYN=boys();f.dec={shade:0,mat:0,light:0,sign:0,side:0,...f.dec};f.own||=[];f.sy||={};f.rel||={};f.rr||={};f.al||={};f.cn||=0;f.gn||=0;Object.assign(DK,f.dec);seasonIn()}
 // بضاعة الموسم تنزل مع بداية الموسم وتنشال بعده
 function seasonIn(){const K=Object.keys(ITEMS).filter(t=>ITEMS[t].sn);PLACES.forEach((_,z)=>SELLERS.forEach(s=>{const k=SK(s.id,z),L=S.stock[k];if(!L)return;S.stock[k]=L.filter(i=>!ITEMS[i.t].sn||ITEMS[i.t].sn==self.SEASON);
  for(const t of K)if(ITEMS[t].o==s.id&&ITEMS[t].sn==self.SEASON&&!S.stock[k].some(i=>i.t==t)&&S.f?.ss!=S.day+self.SEASON){if(S.stock[k].length>=PLACES[z].g)S.stock[k].pop();S.stock[k].unshift(mk(t,s,.1))}}));if(S.f)S.f.ss=S.day+self.SEASON}
@@ -202,6 +202,8 @@ const VIEWS2={
   <div class="cls">${st?`<p>أي وحدة تركب في المكان الفاضي؟</p><div class="prt">${V.ps.map(k=>`<button data-a="part:${k}" aria-label="قطعة"><svg viewBox="0 0 100 100">${PART[k]}</svg></button>`).join('')}</div>`:`<h3>${ITEMS[i.t].n}</h3><p>افرك لين تلمع. القطعة النظيفة سعرها أعلى.</p><div class="bar"><i id="wbar" style="width:0%"></i></div>`}<p class="kv">باقي لك ${3-S.f.cn} ${3-S.f.cn==1?'قطعة تنظّفها':'قطع تنظّفها'} اليوم.</p></div></div></section>`}
 };
 const A2={
+ boys(){S.f.wk??=0;ask('مين يشتغل عندك؟',`<div class="bys">${BOYS.map((b,i)=>`<button data-a="boy:${i}" class="${S.f.wk==i?'on':''}">${byF(i)}<b>${b.n}</b><small>${b.d}</small></button>`).join('')}</div><p class="kv">يبيع لك وأنت تلف بالسوق. تقدر تغيّره متى ما تبي من بسطتك.</p>`,[['تمام',()=>{}]])},
+ boy(i){S.f.wk=+i;BOYN=boys();A.boys()},
  rbuy(id){const r=S.f.rv,i=r.items.find(x=>x.id==id);if(!i||S.cash<i.rp)return;r.items=r.items.filter(x=>x!=i);r.x=(r.x||0)+r5(i.rp*.15);own(i,i.rp);say=talk('ghazi','yes')},
  story(){const s=curS(),y=sy(s.id),p=(S.f.rel[s.id]||0);if(y.c>2)return ask(`صحبتك مع ${s.n}`,`سمعت الحكايات كلها. الأسعار لك أنزل 7%، والصبر عليك أطول.`,[['تمام',()=>{}]],face(s.id,s.look,1));
   if(!stOpen(s.id)&&!y.a)return ask(`توّكم ما تعرفتوا زين`,`<p>قرّب من ${s.n} أكثر وتسمع الحكاية ${['الأولى','الثانية','الأخيرة'][y.c]}: اشترِ من البسطة، أو امدح البضاعة، أو عط كوب شاي.</p><div class="bar"><i style="width:${Math.min(100,p/STH[y.c]*100)}%"></i></div>`,[['تمام',()=>{}]],face(s.id,s.look));
@@ -245,7 +247,7 @@ const VIEWS={
  mine(){const l=listed(),w=MW[S.lv],n=LEVELS[S.lv].slots,W=$('game').clientWidth,sz=n<4?108:n<6?94:n<9?Math.min(78,W*.75/n-9)|0:54;
   const gr=!S.lv,body2=(c,m,m2=1)=>gr?walkS('c'+c.f,FOLK[c.f],m,.52,c.t0/1e3,m2,.9,(c.t0+c.dur)/1e3):cface(c,m);return `${w?wall(...w):town()}${gr?gmat(dkc('mat')):''}${decS(gr)}<div class="${gr?'yous':'you'}">${gr?fig(yk,YOU,'sit',l.length?1:0):face(yk,YOU,l.length?1:0)}</div><div class="q ${gr?'gr':''}">${gone.filter(c=>performance.now()<c.t0+c.dur).map(c=>`<div class="cu out" style="${walk(c)}"><div class="stp">${body2(c,c.m,0)}</div>${c.t?`<span class="got">${pic(c.t)}</span>`:''}</div>`).join('')}${cust.map((c,x)=>{const i=S.inv.find(k=>k.id==c.i);return i?`<button class="cu" style="${walk(c)}" data-a="serve:${x}" aria-label="${FL[c.f].n} يبي ${ITEMS[i.t].n}"><div class="stp">${body2(c,c.d.md)}</div><span class="want">${pic(i.t)}${hearts(c.pat,c.d.pat)}</span></button>`:''}).join('')||`<p class="empty">${l.length?'نادِ على الزباين عشان يجونك.':S.inv.length?'سعّر غرض من مخزونك أول.':'مخزونك فاضي. لف على البسطات واشترِ لك شي رخيص.'}</p>`}</div>${gr?'':counter(S.lv<3?1:0)}
   <div class="tray" style="--tr:${dkc('mat')};--s:${sz}px${n>9?`;width:412px;right:auto;left:calc(58.5% - 206px)`:""}">${l.map(i=>`<button class="it" data-a="own:${i.id}" aria-label="${ITEMS[i.t].n}">${pic(i.t)}<em>${fmt(i.price)}</em></button>`).join('')}${Array.from({length:Math.max(0,n-l.length)},()=>'<button class="slot" data-a="go:inv" aria-label="مكان فاضي، اعرض غرض">+</button>').join('')}</div>
-  <div class="mst"><div><small>عارض</small><b>${l.length} من ${n}</b></div><div><small>بيعات اليوم</small><b>${S.led.n}</b></div></div>${rainS()}<div class="dock">${B('call',ic('call')+'نادِ على الزباين','go',l.length&&cust.length<3&&S.t<DAY?'':'disabled')}${B('go:inv',`${ic('box')}المخزون (${S.inv.length})`)}${B('go:deco',ic('shine')+'زيّنها')}${B('end',ic('door')+'سكّر وروّح')}</div>${back('market')}`},
+  <div class="mst"><div><small>عارض</small><b>${l.length} من ${n}</b></div><div><small>بيعات اليوم</small><b>${S.led.n}</b></div></div>${BOYN.length?`<button class="byb" data-a="boys" aria-label="صبي البسطة">${BOYN.map(n=>byF(n)).join('')}<span>${BOYN.length>1?'صبيانك':BOYS[BOYN[0]].n.split(' ')[0]}</span></button>`:''}${rainS()}<div class="dock">${B('call',ic('call')+'نادِ على الزباين','go',l.length&&cust.length<3&&S.t<DAY?'':'disabled')}${B('go:inv',`${ic('box')}المخزون (${S.inv.length})`)}${B('go:deco',ic('shine')+'زيّنها')}${B('end',ic('door')+'سكّر وروّح')}</div>${back('market')}`},
  inv(){const nx=LEVELS[S.lv+1],L=LEVELS[S.lv];
   return page('مخزونك',`<p>${L.n}: عارض ${listed().length} من ${L.slots}</p><div class="two">${S.inv.map(i=>`<div class="li">${pic(i.t)}<div><h3>${ITEMS[i.t].n}</h3><p class="kv">شريته بـ ${fmt(i.paid)}${i.price?`، وعارضه بـ <b>${fmt(i.price)}</b>`:''}<br>${facts(i)}</p></div>${B('own:'+i.id,i.price?'عدّل':'سعّر',i.price?'sm':'sm bl')}</div>`).join('')||'<p>ما عندك شي للحين. لف على البسطات واشترِ.</p>'}</div>
   ${nx?`<div class="li" style="grid-template-columns:150px 1fr auto">${img(yk+dkk()+'m-'+(S.lv+1),300,204,()=>rich(mineIn(S.lv+1)),'',1.7)}<div><h3>طوّرها إلى ${nx.n}</h3><p class="kv">${nx.slots} أماكن عرض، والإيجار ${nx.fee} كل جمعة</p></div>${nx.u>S.day&&!TRY?`<b class="lkb">${LOCK}الجمعة ${nx.u}</b>`:B('up',sar(nx.c),'bl',S.cash<nx.c?'disabled':'')}</div>`:'<h3>عندك أكبر محل في الحراج!</h3>'}`,'mine')},
@@ -400,7 +402,8 @@ const done={};function prep(z){if(done[z])return bakeNow();done[z]=1;const v=V,o
  if(!z){V={v:'map'};VIEWS.map();V={v:'mine'};VIEWS.mine();for(const t in ITEMS)if(!ITEMS[t].z&&ulk(t,S.day))pic(t);FOLK.forEach((f,i)=>{cface({f:i});cface({f:i},1);walkS('c'+i,f)})}V=v;Z=o;mood=m;return bakeNow()}
 let yk='you';const mkey=m=>'y'+Object.keys(MDEF).map(k=>m[k]).join('_');
 // يطبّق شكل اللاعب، ويمسح صور الأشكال القديمة من الذاكرة
-function dress(){Object.assign(DK,S.f.dec);const m=mfull(S.f.me);self.GIRL=m.g=='f';grades(self.GIRL);for(const k in YOU)delete YOU[k];Object.assign(YOU,mlook(m));yk=mkey(m)}
+const byF=n=>face('by'+n,BOYS[n].look,n==1?0:1),boys=()=>S.worker?[S.f.wk||0,...(has('boy2')?[((S.f.wk||0)+1)%3]:[])]:[];
+function dress(){BOYN=boys();Object.assign(DK,S.f.dec);const m=mfull(S.f.me);self.GIRL=m.g=='f';grades(self.GIRL);for(const k in YOU)delete YOU[k];Object.assign(YOU,mlook(m));yk=mkey(m)}
 function mclean(){for(const k in cache)if(/^([fsn]-)?y/.test(k)){URL.revokeObjectURL(cache[k]);delete cache[k]}}
 // أول مرة يدخل سوق: ستارة صغيرة لين تتجهّز صوره
 function travel(z){const f=()=>{Z=z;spend(3);V={v:'market'}};if(done[z]&&!bakes)return f();const e=fx(`<div class="trv"><h2>${PLACES[z].n}</h2><p>نفرش البسطات...</p></div>`,60000);$('view').inert=true;
@@ -467,7 +470,7 @@ const A={...A2,
  unlist(){const i=curI();i.price=0;cust=cust.filter(c=>c.i!=i.id);V={v:'mine'}},
  fix(){const i=curI();S.cash-=r5(ITEMS[i.t].base*.12);i.flaw=false;spend(15);Snd.buy();me('fix')},
  up(){const n=LEVELS[S.lv+1];if(S.cash<n.c||n.u>S.day&&!TRY)return;S.cash-=n.c;S.lv++;xp(40);rep(5,'كبّرت بسطتك');Snd.event();confetti();me('up')},
- tool(id){const t=TOOLS.find(x=>x.id==id);if(S.cash<t.c||t.u>S.day||has(id))return;S.cash-=t.c;if(id=='worker')S.worker=1;else S.tools.push(id);xp(15);Snd.buy()},
+ tool(id){const t=TOOLS.find(x=>x.id==id);if(S.cash<t.c||t.u>S.day||has(id))return;S.cash-=t.c;if(id=='worker')S.worker=1;else S.tools.push(id);BOYN=boys();xp(15);Snd.buy();if(id=='worker')A.boys()},
  polish(){const i=curI(),c=r5(ITEMS[i.t].base*.08);if(S.cash<c||i.cond>1)return;S.cash-=c;i.cond++;i.pl=1;i.k.cond=1;spend(8);Snd.buy();me('polish')},
  end(){ask('تروّح الحين؟',talk('you','leave'),[['إيه، سكّر البسطة',()=>{endDay();return true}],['لا، بقعد',()=>{}]])},
  call(){if(thief())return true;spend(15);let late=0,n=1+(Math.random()*2|0)+(S.rep>30?1:0)+(has('speak')?1:0)+(S.f.vir?2:0)+(ch(beauty()*.03)?1:0)-(S.f.rn==S.day&&ch(.4)?1:0);if(n<1)n=1;const taken=cust.map(c=>c.i);const l=listed().filter(i=>!taken.includes(i.id)).sort(()=>Math.random()-.5);

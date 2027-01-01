@@ -45,6 +45,12 @@ const GUEST={sahar:{n:'أبو طبيلة المسحّراتي',look:{skin:'#b982
  ardah:{n:'راعي العرضة',look:{skin:'#c08a5e',shape:'square',nose:'hook',head:'shemagh',mus:'#1c1310',brow:'#1c1310',cloth:'#f4efe2',vest:'#1f7a45',lid:.3}}};
 function rivalIn(l){return `<g transform="translate(75 140)">${shade(62)}${L('M0-20V-122',5,'#7d4a2a')}<clipPath id="rc"><path d="M-400-800H400V-22H-400z"/></clipPath><g clip-path="url(#rc)">${body(l,0,2,.165)}</g>${P('M-58-34H58L62-24H-62z','#d89a58',OL)+P('M-58-24H58V0H-58z','#3a2a55',OL)+L('M-50-12H50',3,'#e0b43a')}${gd('speaker',-38,-32,.22)+gd('gramo',38,-32,.24)}${P('M0-136Q-50-130-64-104H64Q50-130 0-136z','#e0b43a',OL)+P('M0-136Q-14-126-20-104H20Q14-126 0-136z','#3a2a55',OL)}</g>`}
 
+/* ---------- صبيان البسطة. w: كل كم دقيقة يبيع، up: كم يرضى الزبون يزيد معه، net: كم يوصلك من السعر ---------- */
+const BOYS=[{n:'مشعل الشاطر',d:'لسانه حلو ويبيع حتى الغالي، بس ياخذ عشرة بالمية من كل بيعة.',w:25,up:1.2,net:.9,look:{skin:'#b97a4e',shape:'kid',nose:'btn',head:'cap',headc:'#c9252d',hair:'#1f1613',brow:'#1f1613',cloth:'#4f9a5e',pc:'#2f2d33',kid:1,lid:.05}},
+ {n:'نواف الكسلان',d:'يعطيك السعر كامل، بس ينعس كثير وبيعه قليل.',w:45,up:1,net:1,look:{skin:'#dba67c',shape:'round',nose:'flat',head:'taq',headc:'#f4efe2',hair:'#33231a',brow:'#33231a',cloth:'#7d8fb0',pc:'#4b5258',kid:1,lid:.72}},
+ {n:'ريان الكريم',d:'أسرع واحد يبيع، لأنه يعطي الزباين خصم من كيسك!',w:15,up:1.3,net:.82,look:{skin:'#c98f63',shape:'kid',nose:'wide',head:'slick',hair:'#3a251b',brow:'#3a251b',cloth:'#e0a53a',pc:'#2b5f86',kid:1,lid:.1,gap:1}}];
+let BOYN=[];// اللي يشتغلون عندك الحين: أرقامهم في BOYS
+
 /* ---------- حكايات البايعين: كل حكاية وش يبي فيها ---------- */
 const STORY={saad:['dallah','chair','watch'],majid:['cam','mirror','rug'],jaber:['radio','globe','cups'],umw:['typew','phone','box'],saleh:['brick','fan','gramo']},STH=[4,11,22];
 /* كل سطر هنا ينقال بصوت صاحبه */
