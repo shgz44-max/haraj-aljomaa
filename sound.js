@@ -36,10 +36,12 @@ const Snd=(()=>{
   voice(ids,wait){init();if(!wait){turn++;hush()}if(!ac||!on.fx)return;
    const n=turn,t0=performance.now(),late=()=>n!=turn||!on.fx||performance.now()-t0>15000;
    const clips=[ids].flat().map(async id=>{const k=id.indexOf('_'),who=id.slice(0,k),key=id.slice(k+1),at=self.VOICES?.[who]?.[key];if(!at)return;
-    const b=await load(key.startsWith('greet')?'greet':who);return new Promise(r=>ac.decodeAudioData(b.slice(at[0],at[0]+at[1]),r,()=>r()))});
+    const b=await load(key.startsWith('greet')?'greet':who);return new Promise(r=>ac.decodeAudioData(b.slice(at[0],at[0]+at[1]),b=>{b.num=/^[nw]\d/.test(key);r(b)},()=>r()))});
    chain=(wait?chain:Promise.resolve()).then(async()=>{const bs=(await Promise.all(clips)).filter(Boolean);if(late()||!bs.length)return;
     duck(.3);let t=ac.currentTime+.02,last;vo=[];
-    for(const b of bs){const d=b.getChannelData(0);let x=0,y=d.length-1;while(x<y&&Math.abs(d[x])<.008)x++;while(y>x&&Math.abs(d[y])<.008)y--; // يشيل السكوت عشان السعر يلصق بالجملة
-     const a=Math.max(0,x/b.sampleRate-.02),l=(y-x)/b.sampleRate+.06;last=ac.createBufferSource();last.buffer=b;last.connect(ac.destination);last.start(t,a,l);t+=l;vo.push(last)}
+    bs.forEach((b,i)=>{const d=b.getChannelData(0),sr=b.sampleRate,nx=b.num&&bs[i+1]?.num,cut=nx?.03:.008;let x=0,y=d.length-1;while(x<y&&Math.abs(d[x])<.008)x++;while(y>x&&Math.abs(d[y])<cut)y--; // يشيل السكوت عشان السعر يلصق بالجملة
+     const a=Math.max(0,x/sr-.02),l=(y-x)/sr+(nx?.04:.06),g=ac.createGain();last=ac.createBufferSource();last.buffer=b;last.connect(g).connect(ac.destination);
+     if(nx){g.gain.setValueAtTime(1,t+l-.05);g.gain.linearRampToValueAtTime(0,t+l)} // كلمات السعر تتداخل شوي عشان ينقال بنَفَس واحد
+     last.start(t,a,l);t+=l-(nx?.04:0);vo.push(last)});
     const mine=vo;await new Promise(r=>last.onended=r);if(vo==mine){vo=null;duck(1)}}).catch(()=>{})}
  }})();

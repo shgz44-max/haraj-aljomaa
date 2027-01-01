@@ -37,7 +37,7 @@ const rep=n=>S.rep=Math.max(0,S.rep+n);
 let tt;const toast=m=>{$('toast').innerHTML=`<span class="pop">${m}</span>`;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)};
 const warm=id=>self.VOICES?.[id]&&Snd.load(id).catch(()=>{}); // يحمّل صوت الشخصية قبل ما تتكلم
 // السعر بصوت الشخصية: قطع مسجلة تتركّب، مثل «ميتين» «وخمسة وثلاثين» «ريال»
-const num=(w,p)=>{const o=[];for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push(`${w}_${o.length?'w':'n'}${v}`);return o.length&&o.every(i=>self.VOICES?.[w]?.[i.slice(w.length+1)])?[...o,w+'_sar']:[]};
+const num=(w,p)=>{const o=[];for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push(`${w}_${o.length?'w':'n'}${v}`);return o.length&&o.every(i=>self.VOICES?.[w]?.[i.slice(w.length+1)])?o:[]};
 // كلام من talk.js: ينقال ويرجع نصه
 const talk=(w,k,p=0,wait)=>{const t=TALK[w][k];Snd.voice([`${w}_${k}`,...(/\{p\}/.test(t)?num(w,p):[])],wait);return fill(t,p)};
 const me=(k,p,wait)=>toast(talk('you',k,p,wait));

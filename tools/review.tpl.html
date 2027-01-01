@@ -54,7 +54,7 @@ const play=async(list,gap)=>{halt();const my=tok;ac=ac||new(window.AudioContext|
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.g)play([[d.g,b]]);
  if(d.all)play([...b.closest('details').querySelectorAll('[data-g]')].filter(x=>x.offsetParent).map(x=>[x.dataset.g,x]),1);
- if(d.num){const w=d.num,f=$('p_'+w),p=Math.min(9995,Math.max(5,Math.round(f.value/5)*5||5)),o=[];f.value=p;for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push([`${w}_${o.length?'w':'n'}${v}`,b]);play([...o,[w+'_sar',b]])}
+ if(d.num){const w=d.num,f=$('p_'+w),p=Math.min(9995,Math.max(5,Math.round(f.value/5)*5||5)),o=[];f.value=p;for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push([`${w}_${o.length?'w':'n'}${v}`,b]);play(o)}
  if(d.bad){s=s.includes(d.bad)?s.filter(x=>x!=d.bad):[...s,d.bad];upd()}
  if(b.id=='stop')halt();
  if(b.id=='nw'){halt();b.setAttribute('aria-pressed',document.body.classList.toggle('nw'))}
