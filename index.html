@@ -19,13 +19,23 @@
   <div id="fx" aria-hidden="true"></div>
   <div id="toast" role="status"></div>
   <div id="modal"></div>
+  <div id="load" role="status"><div class="sh"><img src="shots/1.webp" class="on" alt=""><img src="shots/2.webp" alt=""><img src="shots/5.webp" alt=""><img src="shots/4.webp" alt=""><img src="shots/3.webp" alt=""></div>
+    <h1>حراج الجمعة</h1><p id="ltip">نفرش البسطات...</p><div class="lb"><i id="lbar"></i><b id="lpc">0%</b></div><button class="b" id="lgo" hidden>ادخل الحين</button></div>
 </div>
+<script>
+// شاشة التحميل: تبديل الصور والنصايح لين تجهز اللعبة
+(()=>{const I=[...document.querySelectorAll('#load img')],T=['نفرش البسطات...','نصيحة: لا تاخذ أول سعر، سُم أقل وخلّه ينزل لك.','نصيحة: اسأل عن الحالة قبل ما تدفع.','نصيحة: كل بايع له نقطة ضعف، تلقاها في جريدة الناس.','نصيحة: الصدق مع الزبون يزيد سمعتك.'];let n=0;
+const t=setInterval(()=>{if(!document.getElementById('load'))return clearInterval(t);n++;const e=I[n%I.length];if(e.complete&&e.naturalWidth)I.forEach(x=>x.classList.toggle('on',x==e));document.getElementById('ltip').textContent=T[n%T.length]},2600)})()
+</script>
 <script src="data.js"></script>
 <script src="art.js"></script>
 <script src="items.js"></script>
 <script src="lines.js"></script>
 <script src="people.js"></script>
 <script src="scene.js"></script>
+<script src="heap.js"></script>
+<script src="me.js"></script>
+<script src="bios.js"></script>
 <script src="talk.js"></script>
 <script src="fun.js"></script>
 <script src="voices.js"></script>
