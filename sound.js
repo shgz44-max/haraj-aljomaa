@@ -29,6 +29,7 @@ const Snd=(()=>{
   sell:go(t=>{[988,1319,1568,2093].forEach((f,i)=>tone(f,t+i*.06,.35,.2,'sine'))}),
   bad:go(t=>tone(210,t,.35,.3,'sawtooth',90)),
   event:go(t=>[392,392,587].forEach((f,i)=>tone(f,t+i*.13,.25,.3,'square'))),
+  meow:go(t=>{tone(520,t,.16,.2,'sawtooth',880);tone(880,t+.15,.34,.2,'sawtooth',430)}),
   steps:go((t,d)=>{for(let i=0;i<Math.min(14,d/.38);i++)tone(i%2?120:105,t+.3+i*.38,.07,.22,'triangle',55)}),
   load,
   // تسجيلات الشخصيات: ملف واحد لكل شخصية voices/<id>.mp3 ، ومكان كل جملة داخله في voices.js

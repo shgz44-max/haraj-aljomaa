@@ -24,31 +24,31 @@ const ITEMS={
 };
 const SELLERS=[
  {id:'saad',n:'أبو سعد',z:0,trait:'صادق وراسه يابس',goods:['tv','radio','cass','fan','cam'],honest:1,floor:.74,pat:5,conc:.3,walk:.3,wall:'tarp',tarp:'#2f6f8f',
-  look:{skin:'#c58a5e',shape:'long',nose:'long',head:'shemagh',beard:'#ddd6c8',brow:'#cfc7b8',old:1,lid:.5,blen:22},
+  look:{skin:'#c58a5e',shape:'long',nose:'hook',vest:'#7a4a2c',cloth:'#f4efe2',head:'shemagh',beard:'#ddd6c8',brow:'#cfc7b8',old:1,lid:.5,blen:22},
   greet:['يا هلا والله ومرحبا، اقلط شف اللي يعجبك.','حيّاك الله. ترى سعري واضح وما أحب كثرة الهرج.'],
   good:['والله إنه نظيف، ما قد جاه شي.'],mid:['مستعمل على قده، وشغّال ما به خلاف.'],worn:['أبصدقك، شكله تعبان بس يمشي الحال.'],flaw:['ما أبي أذمّتي تنشغل، ترى به خراب.'],
   ask:['هذا سعره قدامك، وما عليه زود: {p}'],counter:['لا يا وليدي، قرّب شوي وتوكل على الله: {p}','نزّلت لك شوي، والله إنه زين: {p}'],low:['وش ذا السوم؟ استح على وجهك!'],
   yes:['نصيبك، الله يبارك لك فيه.'],no:['خلاص، ما عاد أبي أبيعه. رح الله يستر عليك.'],praise:['الله يرفع قدرك، كلامك طيب.'],come:['تعال تعال! نزّلت لك، ولا تزعل: {p}'],go:['بحفظ الله، الدرب قدامك.'],last:['هذا آخر كلام، والهرج خلص: {p}'],flawy:['صدقت، ما أقدر أنكر. بنزّل لك عشان العيب: {p}'],noflaw:['وين العيب؟ القطعة قدامك سليمة!']},
  {id:'majid',n:'ماجد السمسار',z:0,trait:'لسانه حلو، لا تصدّق كل شي',goods:['brick','smart','cons','hand','tape'],honest:.12,floor:.55,pat:6,conc:.42,walk:.75,wall:'zinc',tarp:'#7d3f62',
-  look:{skin:'#d59d6c',shape:'pear',nose:'bulb',head:'cap',headc:'#c4552a',mus:'#2a1a14',mus2:1,brow:'#2a1a14',cloth:'#d99a2b',lid:.4,look:-5,red:.55,gap:1},
+  look:{skin:'#d59d6c',shape:'tri',nose:'slim',pc:'#35405e',vest:'#8d3f5f',sl:'#d99a2b',head:'cap',headc:'#c4552a',mus:'#2a1a14',mus2:1,brow:'#2a1a14',cloth:'#d99a2b',lid:.3,look:-5,gap:1},
   greet:['هلا بالغالي! جيت بوقتك، عندي لقطات ما تتفوّت.','يا عمي نوّرت! كل اللي قدامك على الشرط.'],
   good:['وكالة يا عمي! باقي ريحة الكرتون فيه.'],mid:['نظيف نظيف، استخدام دكتور.'],worn:['هذي مو خدوش، هذي زينة!'],flaw:['شوي يعلّق، بس حركة بسيطة ويضبط.'],
   ask:['هالسعر لأنك غالي بس! غيرك أقول له الضعف: {p}'],counter:['تكفى لا تكسرني! خذها بهالسعر وأنا الخسران: {p}','عشان وجهك السمح، نزّلت لك وخلصنا: {p}'],low:['يا رجال! بهالسعر أبيعك الكرتون بس.'],
   yes:['مبروك! والله إنك ذبحتني بالسعر.'],no:['لا لا، كذا ما تضبط. شف غيري.'],praise:['يا حبيبي أنت! الذوق ذوقك.'],come:['وين رايح؟! ارجع، نزّلت لك ولا أحد يدري!: {p}'],go:['براحتك، فيه واحد ثاني حاجزه أصلًا.'],last:['آخر آخر آخر شي! وربي ما فيها ربح: {p}'],flawy:['أوف، صادته عينك. طيب، بنزّل لك ومشّها: {p}'],noflaw:['لا تتبلى على البضاعة يا الحبيب!']},
  {id:'jaber',n:'جابر الورشة',z:0,trait:'سريع وما يحب التطويل',goods:['tire','batt','tools','deck','fan'],honest:.8,floor:.62,pat:3,conc:.55,walk:.45,wall:'tile',tarp:'#4f7f8f',
-  look:{skin:'#96603c',shape:'wide',nose:'potato',head:'taq',headc:'#e9e2d0',stub:1,mus:'#231712',brow:'#231712',cloth:'#3d6076',wart:1,lid:.46,look:3},
+  look:{skin:'#96603c',shape:'square',nose:'wide',head:'taq',headc:'#e9e2d0',beard:'#231712',blen:4,brow:'#231712',cloth:'#d8783a',pc:'#2f6690',lid:.46,look:3},
   greet:['مرحبا ألف! خذ لك لفّة وعجّل علينا.','ارحب يا رفيقي، وش تدوّر لسيارتك؟'],
   good:['هذا زين الزين، ركّبه وامش.'],mid:['مستعمل بس قوي، أنا مجرّبه.'],worn:['وجهه تعبان لكن قلبه سليم.'],flaw:['هذا يبي له تصليح، ما أخبّي عليك.'],
   ask:['هذا سعره. تبي ولا ما تبي؟: {p}'],counter:['هاتها بهذا وخلّصنا يا رفيقي: {p}','هذا سعري، والشغل ورانا: {p}'],low:['لا والله! أرميه ولا أبيعه بهذا.'],
   yes:['تم! شيله الله يهنيك به.'],no:['ضيّعت وقتي! توكل على الله.'],praise:['الله يسلمك، بس خلّنا في السعر.'],come:['هيه! تعال، نزّلت لك وشيله: {p}'],go:['مع السلامة، غيرك واجد.'],last:['هذا سعري، وغيره ما عندي كلام: {p}'],flawy:['عينك فنّي! بنزّل لك وصلّحه أنت: {p}'],noflaw:['أنا أعرف بضاعتي، ما بها شي!']},
  {id:'umw',n:'أم وليد',z:1,trait:'شاطرة، والكلام الحلو يكسبها',goods:['dallah','mabk','rug','chair','radio'],honest:.75,floor:.68,pat:5,conc:.35,walk:.35,sweet:1,wall:'mud',tarp:'#b8804c',
-  look:{skin:'#d29c72',shape:'egg',nose:'hook',head:'hijab',headc:'#3c3040',brow:'#3a251b',cloth:'#2c2430',fem:1,lid:.38,wr:1},
+  look:{skin:'#d29c72',shape:'round',nose:'btn',head:'hijab',headc:'#2d8f88',brow:'#3a251b',cloth:'#4f3160',fem:1,lid:.3,brace:'#e8b13a'},
   greet:['أهلًا يا ولدي، اتفضّل. كل حاجة هنا لها حكاية.','يا مرحبا! إيش تبغى اليوم؟'],
   good:['زي الفل يا ولدي، كنت محافظة عليه مرّة.'],mid:['مستخدم شوية، بس لسّه حلو.'],worn:['الزمن بان عليه زي ما بان علينا كلنا.'],flaw:['شوف، فيه كسر صغير. ما أحب أغش أحد.'],
   ask:['هذا سعره، وعشانك إنت كمان: {p}'],counter:['لا يا حبيبي، دحين اسمعني، خلّيها كدا: {p}','طيب طيب، نزّلت لك ولا تزعّلني: {p}'],low:['يا واد! دا سعر ولا نكتة؟'],
   yes:['بالبركة يا ولدي، حافظ عليه.'],no:['خلاص زعلتني، ما أبغى أبيع.'],praise:['الله يحفظك! لسانك ينقّط عسل.'],come:['استنى استنى! نزّلت لك وخلاص: {p}'],go:['مع السلامة يا ولدي، ربي يوفقك.'],last:['هذا آخر كلام عندي، وبس: {p}'],flawy:['معاك حق. خلّيني أنزّل لك: {p}'],noflaw:['فين الكسر دا؟ البس نظارتك!']},
  {id:'saleh',n:'العم صالح',z:1,trait:'غريب، وأسعاره على مزاجه',goods:['watch','box','cam','dallah','mabk','tape'],honest:.6,floor:.58,pat:4,conc:.45,walk:.5,odd:1,wall:'sadu',tarp:'#5a3d6f',
-  look:{skin:'#c08a5e',shape:'thin',nose:'bulb',head:'wild',hair:'#e6e0d2',beard:'#eee8da',brow:'#eee8da',old:1,glass:1,cloth:'#8a7a52',vest:'#5a3a6b',lid:.2,look:-3,blen:30,red:.5},
+  look:{skin:'#c08a5e',shape:'thin',nose:'drop',head:'wild',hair:'#e6e0d2',beard:'#eee8da',brow:'#eee8da',old:1,glass:1,cloth:'#8a7a52',vest:'#5a3a6b',lid:.2,look:-3,blen:30,red:.5},
   greet:['هلا بويه! لحظة، الساعة تكلّمني... تقول إنك زين.','شلونك؟ لا تلمس شي، أغراضي تستحي.'],
   good:['هذا وايد نظيف، أسبّحه كل خميس.'],mid:['زين، بس مزاجه يتغيّر مع الجو.'],worn:['كبر مثلي، عاد لا تعايره.'],flaw:['ما يشتغل، زعلان عليّ من سنتين.'],
   ask:['سألته كم يسوى، وقال لي هالسعر: {p}'],counter:['لحظة أشاوره... يقول خلاص، ننزّل له: {p}','طيب، بس توعدني تسولف معاه كل ليلة: {p}'],low:['شنو؟! سمعك وتكدّر خاطره!'],
@@ -63,19 +63,22 @@ const TOOLS=[
 ];
 const LEVELS=[{n:'فرشة على الأرض',slots:3,fee:10,c:0},{n:'طاولة ومظلة',slots:5,fee:30,c:500},{n:'كشك مضبوط',slots:8,fee:70,c:1800},{n:'المحل الكبير',slots:12,fee:150,c:6000}];
 const RANKS=[[0,'وجه جديد'],[10,'بيّاع'],[35,'تاجر'],[90,'معلّم'],[220,'شيخ الحراج']];
-const YOU={skin:'#d39a68',shape:'egg',nose:'bulb',head:'ghutra',headc:'#eee6d4',noagal:1,stub:1,brow:'#2a1a14',cloth:'#e9e0cb',vest:'#1f5f86',lid:.36,look:5};
+const YOU={skin:'#d39a68',shape:'egg',nose:'slim',head:'ghutra',headc:'#f6efe0',noagal:1,stub:1,brow:'#2a1a14',cloth:'#efe6d2',vest:'#1f6f8f',lid:.28,look:5};
 // شكل كل زبون. زِد سطر جديد = شخصية جديدة
 const FOLK=[
- {skin:'#d59d6c',shape:'long',nose:'potato',head:'curl',hair:'#33231a',brow:'#33231a',cloth:'#6b5b7a',lid:.5,sad:1},
- {skin:'#c08055',shape:'wide',nose:'bulb',head:'bald',stub:1,brow:'#33231a',cloth:'#5c7a86',lid:.35,gap:1},
- {skin:'#7c4b30',shape:'long',nose:'potato',head:'taq',headc:'#efe9da',mus:'#231712',brow:'#231712',cloth:'#2f5570',lid:.45},
- {skin:'#cf9668',shape:'egg',nose:'long',head:'shemagh',mus:'#2a1a14',mus2:1,brow:'#2a1a14',lid:.45},
- {skin:'#c48a5e',shape:'thin',nose:'hook',head:'ghutra',beard:'#2a1a14',brow:'#2a1a14',glass:1,lid:.3,blen:12},
- {skin:'#d8a67c',shape:'pear',nose:'bulb',head:'slick',hair:'#7a3a1c',brow:'#7a3a1c',cloth:'#6f8a3f',lid:.42,red:.6,gap:1},
- {skin:'#d3a078',shape:'wide',nose:'hook',head:'hijab',headc:'#5b4a6b',brow:'#33231a',cloth:'#3a2f44',fem:1,lid:.4},
- {skin:'#b97c52',shape:'egg',nose:'potato',head:'taq',headc:'#66713f',beard:'#e9e2d2',brow:'#e9e2d2',old:1,glass:1,cloth:'#7a4d2c',lid:.36},
- {skin:'#a56a43',shape:'pear',nose:'long',head:'shemagh',beard:'#3a2418',brow:'#3a2418',cloth:'#e9ddc0',lid:.52,wart:1,blen:14},
- {skin:'#d9a47a',shape:'thin',nose:'long',head:'cap',headc:'#2f6f8f',brow:'#2a1a14',cloth:'#b04a34',lid:.48,stub:1,sad:1},
- {skin:'#c99268',shape:'egg',nose:'potato',head:'hijab',headc:'#25202b',brow:'#2a1a14',cloth:'#25202b',fem:1,glass:1,lid:.34,old:1},
- {skin:'#c58d62',shape:'wide',nose:'long',head:'ghutra',mus:'#cfc7b8',mus2:1,brow:'#cfc7b8',old:1,lid:.5,red:.55}
+ {skin:'#a8744c',shape:'long',nose:'flat',head:'curl',hair:'#33231a',brow:'#33231a',cloth:'#8d7fa8',pc:'#4f5b66',lid:.45,sad:1},
+ {skin:'#c08055',shape:'pear',nose:'ball',head:'bald',stub:1,brow:'#33231a',cloth:'#5c8a86',lid:.3,gap:1},
+ {skin:'#7c4b30',shape:'long',nose:'wide',head:'taq',headc:'#efe9da',mus:'#231712',brow:'#231712',cloth:'#3f6f94',glass:1,lid:.4},
+ {skin:'#cf9668',shape:'square',nose:'hook',head:'shemagh',mus:'#2a1a14',mus2:1,brow:'#2a1a14',cloth:'#f4efe2',lid:.42},
+ {skin:'#c48a5e',shape:'thin',nose:'slim',head:'ghutra',beard:'#2a1a14',brow:'#2a1a14',glass:1,lid:.25,blen:12},
+ {skin:'#d8a67c',shape:'kid',nose:'btn',head:'curl',hair:'#7a3a1c',brow:'#7a3a1c',cloth:'#f0b12f',pc:'#2b7fa8',kid:1,h:.66,lid:.12,gap:1},
+ {skin:'#dcae86',shape:'egg',nose:'btn',head:'hijab',headc:'#d9798c',brow:'#33231a',cloth:'#3a2f44',fem:1,h:.95,lid:.26},
+ {skin:'#b97c52',shape:'pear',nose:'drop',head:'taq',headc:'#66713f',beard:'#e9e2d2',blen:26,brow:'#e9e2d2',old:1,glass:1,cloth:'#8a5d3c',h:.94,lid:.36},
+ {skin:'#a56a43',shape:'round',nose:'up',head:'shemagh',beard:'#3a2418',brow:'#3a2418',cloth:'#e9ddc0',vest:'#3b2a20',lid:.35,blen:12},
+ {skin:'#d9a47a',shape:'tri',nose:'slim',head:'cap',headc:'#2f6f8f',brow:'#2a1a14',cloth:'#c8503a',pc:'#3a3f4a',lid:.2},
+ {skin:'#c99268',shape:'wide',nose:'hook',head:'hijab',headc:'#25202b',brow:'#8a8078',cloth:'#25202b',fem:1,glass:1,h:.88,lid:.34,old:1},
+ {skin:'#c58d62',shape:'wide',nose:'drop',head:'ghutra',mus:'#cfc7b8',mus2:1,brow:'#cfc7b8',old:1,cloth:'#3c4250',lid:.48}
 ];
+// عيال الكورة وراعي الشاي
+const KIDS=[{skin:'#b97a4e',shape:'kid',nose:'btn',head:'slick',hair:'#1f1613',brow:'#1f1613',cloth:'#2f9a5e',pc:'#f4efe2',kid:1,h:.6,lid:.1},{skin:'#dba67c',shape:'kid',nose:'flat',head:'cap',headc:'#b3262a',brow:'#33231a',cloth:'#f4efe2',pc:'#2b5f86',kid:1,h:.56,lid:.1,gap:1}];
+const TEAMAN={skin:'#8d5735',shape:'egg',nose:'ball',head:'taq',headc:'#f4efe2',mus:'#1f1613',brow:'#1f1613',cloth:'#f4efe2',vest:'#a3222a',lid:.2};

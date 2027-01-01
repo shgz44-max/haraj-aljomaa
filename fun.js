@@ -21,4 +21,4 @@ const MEDALS=[
  {id:'c50',n:'متحف متنقل',d:'مرّ عليك 50 غرض',c:s=>Object.keys(s.seen).length>=50,r:500},
  {id:'rich',n:'عشرة آلاف',d:'اجمع 10,000 ريال',c:s=>s.cash>=10000,r:500}
 ];
-const THIEF={skin:'#b98258',shape:'thin',nose:'hook',head:'bald',stub:1,brow:'#1c1310',cloth:'#33302f',lid:.3,gap:1};
+const THIEF={skin:'#b98258',shape:'thin',nose:'slim',pc:'#1f1d22',head:'bald',stub:1,brow:'#1c1310',cloth:'#33302f',lid:.3,gap:1};
