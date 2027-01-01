@@ -14,11 +14,13 @@ for i, t in enumerate('عشرين ثلاثين أربعين خمسين ستين 
 for i, t in enumerate('مية ميتين ثلاثمية أربعمية خمسمية ستمية سبعمية ثمانمية تسعمية'.split(), 1): ONE[i*100] = t
 for i, t in enumerate(['ألف', 'ألفين', 'ثلاثة آلاف', 'أربعة آلاف', 'خمسة آلاف', 'ستة آلاف', 'سبعة آلاف', 'ثمانية آلاف', 'تسعة آلاف'], 1): ONE[i*1000] = t
 WORDS = [(f'n{k}', t) for k, t in ONE.items()] + [(f'w{k}', 'و' + t) for k, t in ONE.items()] + [('sar', 'ريال'), ('give', 'أعطيك'), ('tm', 'تم')]
+# النطق بالحركات الكاملة للجمل اللي تحتاج. المعروض على الشاشة يبقى بدون حركات
+SAY = json.loads((ROOT/'tools/tashkeel.json').read_text(encoding='utf8'))
 def job(w, i, t, mood=''):
     m = MAP[w]; return dict(id=i, text=t, voice=m['voice'], dialect=m['dialect'], style=(m['style'] + (f' في هالجملة: {mood}.' if mood else ''))[:490])
 def lines():
     R = list(csv.reader(open(ROOT/'الأصوات-جدول.csv', encoding='utf-8-sig', newline='')))[1:]
-    return [job(r[5].split('_')[0], r[5], r[4], TAG.get(r[5], '') or ('معصّب' if '_angry_' in r[5] else '')) for r in R if r[5].split('_')[0] in MAP]
+    return [job(r[5].split('_')[0], r[5], SAY.get(r[5], r[4]), TAG.get(r[5], '') or ('معصّب' if '_angry_' in r[5] else '')) for r in R if r[5].split('_')[0] in MAP]
 CUT = 19  # كل مجموعة أرقام بطلب واحد، وتنقص بعدين عند السكتات
 def numbers():
     who = [w for w in 'saad majid jaber umw saleh naser dhaim othman'.split()]
