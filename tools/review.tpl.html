@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تجربة أصوات الحراج</title>
-<meta name="claude:search" content="Voice review page for the Arabic game حراج الجمعة. Pick a voice for one character, compare three pronunciations of five lines, then play every line in the game and mark the ones that sound too formal. Sand and red market styling.">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كل أصوات الحراج</title>
+<meta name="claude:search" content="Voice test page for the Arabic game حراج الجمعة: all 22 characters with every line they say, play one line or a whole character, hear a typed price spoken, mark the lines that need redoing and copy the list. Sand and red market styling.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap">
 <style>
@@ -9,7 +9,9 @@ body{margin:0;background:#e5bd7c;color:#2b1a12;font:500 16px/1.45 Tajawal,Tahoma
 h1,h2,summary{font-family:Lalezar,sans-serif;font-weight:400;line-height:1.1;margin:0}
 header{background:#a3222a;color:#fff;padding:22px max(16px,calc(50vw - 560px));border-bottom:4px solid #2b1a12}
 h1{font-size:38px}header p{margin:6px 0 0;max-width:60ch}
-main{max-width:1152px;margin:auto;padding:18px 16px 130px}
+.hd{display:flex;align-items:center;gap:12px}.hd img{width:58px;height:auto;display:block;flex:none}.hd small{display:block;font:500 15px Tajawal;color:#69492f}summary{display:block}summary::-webkit-details-marker{display:none}
+.top{padding:0 12px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top input{font:800 17px Tajawal;width:110px;min-height:44px;border:2.5px solid #2b1a12;border-radius:9px;padding:4px 10px;background:#fff;color:#2b1a12}.ln small{display:block;color:#69492f;font-size:14px}.sg{display:none}
+main{max-width:900px;margin:auto;padding:18px 16px 130px}
 section{margin-bottom:28px}h2{font-size:29px}section>p{margin:4px 0 10px;max-width:62ch}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .card{background:#fff6e2;border:3px solid #2b1a12;border-radius:14px;padding:11px 12px;display:grid;gap:8px;align-content:start}
@@ -27,45 +29,36 @@ summary{padding:10px 13px;font-size:21px;cursor:pointer}
 footer{position:fixed;inset-inline:0;bottom:0;background:#2b1a12;color:#ffe7ae;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center}
 textarea{display:block;width:100%;height:110px;margin-top:8px;font-size:16px}
 </style></head><body>
-<header><h1>تجربة أصوات الحراج</h1><p>ثلاث خطوات: اختر صوت جابر، واختر طريقة النطق، وعلّم على الجمل اللي تنقال بالفصحى. بعدها انسخ النتيجة وأرسلها لي.</p></header>
-<main>
-<section><h2>1. صوت جابر الورشة</h2><p>أربعة أصوات بدل الصوت المصري. الجملة: «حيّ الله من جانا، قل وش تبي. هذا سعره. تبي ولا ما تبي؟»</p><div class="g" id="a"></div></section>
-<section><h2>2. طريقة النطق</h2><p>نفس الجملة بثلاث طرق. الأولى هي الموجودة، والثانية تسكّن آخر الكلمة، والثالثة تسكّن وتنطق القاف بالعامي.</p><div class="g" id="b"></div><div class="card" style="margin-top:12px"><p><b>أي طريقة أعتمد؟</b></p><div class="r" id="m"></div></div></section>
-<section><h2>3. الجمل الفصيحة</h2><p>افتح الشخصية، اسمع، وعلّم «فصحى» على اللي ما يعجبك نطقها. ما تحتاج تسمع الكل مرة وحدة، اختياراتك تنحفظ.</p><div id="c"></div></section>
-</main>
-<footer><span id="n" role="status"></span><button id="cp">انسخ النتيجة</button></footer>
-<script src="data.js"></script><script src="art.js"></script><script src="voices.js"></script><script src="sound.js"></script>
+<header><h1>كل أصوات الحراج</h1><p>افتح أي شخصية واسمع جملها وحدة وحدة أو كلها ورا بعض. إذا ما عجبتك جملة علّم عليها، وبالآخر انسخ النتيجة وأرسلها لي. اختياراتك تنحفظ.</p></header>
+<main id="c"></main>
+<footer><span id="n" role="status"></span><button id="stop">وقّف الصوت</button><button id="cp">انسخ النتيجة</button></footer>
+<script src="data.js"></script><script src="art.js"></script><script src="items.js"></script><script src="lines.js"></script><script src="people.js"></script><script src="voices.js"></script>
 <script>{
-const W=__WHO__,D=__D__,L='أبجد',K='haraj-cast-4',$=i=>document.getElementById(i);
-let s={bad:[]},cur;
-try{s=JSON.parse(localStorage.getItem(K))||s}catch(e){}
-const jl=SELLERS.find(x=>x.id=='jaber').look;
-const play=(f,l)=>`<button class="pl" data-f="${f}">${l}</button>`;
-$('a').innerHTML=[0,1,2,3].map(i=>`<div class="card jb"><div class="pic">${face('jaber',jl,0)}</div><div class="tx"><div class="r">${play('jab_'+i,'اسمع '+L[i])}<button class="ok" data-k="jab" data-v="${L[i]}">اختر ${L[i]}</button></div></div></div>`).join('')+'<div class="card"><button class="no" data-k="jab" data-v="ولا واحد">ولا واحد</button></div>';
-$('b').innerHTML=D.map(d=>`<div class="card"><p><b>${d[1]}:</b> «${d[2]}»</p><div class="r">${[0,1,2].map(m=>play(d[0]+'_'+m,'الطريقة '+(m+1))).join('')}</div></div>`).join('');
-$('m').innerHTML=[1,2,3].map(m=>`<button class="ok" data-k="way" data-v="${m}">الطريقة ${m}</button>`).join('');
-$('c').innerHTML=W.map(w=>`<details><summary>${w[0]} (${w[1].length} جملة)</summary>${w[1].map(l=>`<div class="ln"><button class="pl" data-g="${l[0]}">اسمع</button><span>${l[1]}</span><button class="no" data-bad="${l[0]}">فصحى</button></div>`).join('')}</details>`).join('');
-const upd=()=>{
- document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',s[b.dataset.k]==b.dataset.v));
- document.querySelectorAll('[data-bad]').forEach(b=>b.setAttribute('aria-pressed',s.bad.includes(b.dataset.bad)));
- $('n').textContent=`جابر: ${s.jab||'؟'}، النطق: ${s.way||'؟'}، فصحى: ${s.bad.length}`;
- try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}
-};
-const au=new Audio(),lit=b=>{cur?.classList.remove('on');cur=b;b.classList.add('on')};
-au.onended=()=>cur?.classList.remove('on');
-Snd.set({music:false,fx:true});
-document.addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b)return;
- const d=b.dataset;
- if(d.f){Snd.voice([]);lit(b);au.src='voices/'+d.f+'.mp3';au.play().catch(()=>{$('n').textContent='ما اشتغل الصوت، جرّب مرة ثانية'});return}
- if(d.g){au.pause();lit(b);Snd.voice(d.g);return}
- if(d.k)s[d.k]=d.v;
- if(d.bad)s.bad=s.bad.includes(d.bad)?s.bad.filter(x=>x!=d.bad):[...s.bad,d.bad];
- upd();
- if(b.id=='cp'){
-  const t='جابر: '+(s.jab||'ما اخترت')+'\nالنطق: '+(s.way||'ما اخترت')+'\nفصحى: '+(s.bad.join(' ')||'لا شي');
+const W=__WHO__,K='haraj-review-fasih',$=i=>document.getElementById(i),T={};
+let s=[],cur,tok=0,ac,src;const pk={};
+try{s=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const look=n=>{const a=SELLERS.find(x=>x.n==n);if(a)return face(a.id,a.look,0);const i=FL.findIndex(x=>x.n==n);return i<0?face('you',YOU,1):face('c'+i,FOLK[i],ID[FL[i].id].md)};
+$('c').innerHTML=W.map(([n,k,l],x)=>{const w=l[0][0].split('_')[0];return `<details><summary><div class="hd">${look(n)}<span>${n}<small>${k}، ${l.length} جملة</small></span></div></summary>
+<div class="top"><button class="pl" data-all="${x}">شغّل الكل</button>${VOICES[w].n100?`<label for="p_${w}">جرّب سعر</label><input id="p_${w}" type="number" inputmode="numeric" min="5" max="9995" step="5" value="235"><button class="pl" data-num="${w}">اسمع السعر</button>`:''}</div>
+${l.map(([i,t,g])=>{T[i]=n+': '+t;return `<div class="ln"><button class="pl" data-g="${i}">اسمع</button><span>${t}<small>${g}</small></span><button class="no" data-bad="${i}">ما عجبني</button></div>`}).join('')}</details>`}).join('');
+const upd=()=>{document.querySelectorAll('[data-bad]').forEach(b=>b.setAttribute('aria-pressed',s.includes(b.dataset.bad)));$('n').textContent=s.length?`علّمت على ${s.length}`:'ما علّمت على شي';try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const get=async i=>{const j=i.indexOf('_'),w=i.slice(0,j),k=i.slice(j+1),f=k.startsWith('greet')?'greet':w,[a,n]=VOICES[w][k];
+ pk[f]=pk[f]||fetch('voices/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+ try{return await ac.decodeAudioData((await pk[f]).slice(a,a+n))}catch(e){delete pk[f];throw e}};
+const halt=()=>{tok++;try{src?.stop()}catch(e){}cur?.classList.remove('on')};
+// list: [مقطع، الزر اللي ينوّر]
+const play=async(list,gap)=>{halt();const my=tok;ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();
+ try{for(const[i,b]of list){cur?.classList.remove('on');cur=b;b.classList.add('on');if(gap)b.scrollIntoView({block:'nearest'});const d=await get(i);if(my!=tok)return;
+  await new Promise(r=>{src=ac.createBufferSource();src.buffer=d;src.connect(ac.destination);src.onended=r;src.start()});if(my!=tok)return;if(gap)await new Promise(r=>setTimeout(r,350));if(my!=tok)return}
+  cur?.classList.remove('on');document.body.dataset.done=list.length}catch(e){if(my==tok){halt();$('n').textContent='ما اشتغل الصوت، جرّب مرة ثانية'}}};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.g)play([[d.g,b]]);
+ if(d.all)play([...b.closest('details').querySelectorAll('[data-g]')].map(x=>[x.dataset.g,x]),1);
+ if(d.num){const w=d.num,f=$('p_'+w),p=Math.min(9995,Math.max(5,Math.round(f.value/5)*5||5)),o=[];f.value=p;for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push([`${w}_${o.length?'w':'n'}${v}`,b]);play([...o,[w+'_sar',b]])}
+ if(d.bad){s=s.includes(d.bad)?s.filter(x=>x!=d.bad):[...s,d.bad];upd()}
+ if(b.id=='stop')halt();
+ if(b.id=='cp'){const t=s.length?'عدّل هالجمل:\n'+s.map(i=>T[i]+' ['+i+']').join('\n'):'كل الأصوات حلوة';
   try{await navigator.clipboard.writeText(t);$('n').textContent='انتسخت، الصقها في المحادثة'}
-  catch(x){let a=document.querySelector('textarea');if(!a){a=document.createElement('textarea');document.querySelector('header').append(a)}a.value=t;scrollTo(0,0);a.focus();a.select()}
- }
+  catch(x){let a=document.querySelector('textarea');if(!a){a=document.createElement('textarea');a.setAttribute('aria-label','النتيجة');document.querySelector('header').append(a)}a.value=t;scrollTo(0,0);a.focus();a.select()}}
 });
 upd()}</script></body></html>
