@@ -12,7 +12,7 @@ const badge=k=>{const top=k==GRADE.length-1,c=top?'#e8b13a':TCL[k/3|0],n=k%3+1;r
 const GU={},BATCH=[2,4,6,8,10,13,16,19,23,27,31,36,41,46,51,56,61,66,71,76,81,86,91,96,100];
 {const late=SELLERS.flatMap(s=>{const g=s.goods.filter(t=>ITEMS[t].o==s.id||!ITEMS[t].o),n=g.filter(t=>!ITEMS[t].z),z=g.filter(t=>ITEMS[t].z).sort((a,b)=>ITEMS[a].base-ITEMS[b].base);return [...n.slice(9),...z.slice(2)]}).filter((t,i,a)=>a.indexOf(t)==i).sort((a,b)=>ITEMS[a].base-ITEMS[b].base);
  late.forEach((t,i)=>GU[t]=BATCH[Math.floor(i*BATCH.length/late.length)])}
-const ulk=(t,d)=>self.TRY||(GU[t]||0)<=d;
+const ulk=(t,d)=>ITEMS[t].sn?ITEMS[t].sn==self.SEASON:self.TRY||(GU[t]||0)<=d;
 const unlocks=d=>({goods:Object.keys(GU).filter(t=>GU[t]==d),tools:TOOLS.filter(t=>t.u==d),place:PLACES.filter(p=>p.u==d),lv:LEVELS.filter(l=>l.u==d&&l.c)});
 const gift=d=>{const u=unlocks(d);return u.goods.length+u.tools.length+u.place.length+u.lv.length};
 const giftN=d=>{const u=unlocks(d);return [...u.place.map(p=>p.n),...u.lv.map(l=>l.n),...u.tools.map(t=>t.n),...u.goods.map(t=>ITEMS[t].n)]};
