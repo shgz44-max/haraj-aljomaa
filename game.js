@@ -4,12 +4,13 @@ const fmt=n=>Math.round(n).toLocaleString('en-US'),sar=n=>fmt(n)+' ريال',fil
 // يلف على كل الجمل قبل ما يعيد وحدة
 const bags={},draw=(k,n)=>{let b=bags[k];if(!b||!b.q.length){const q=[...Array(n).keys()].sort(()=>Math.random()-.5);if(b&&n>1&&q[q.length-1]==b.l)q.unshift(q.pop());b=bags[k]={q,l:b?.l}}return b.l=b.q.pop()};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
-const KEY='haraj-aljomaa-1',DAY=360,CM=[.55,.85,1.1],CN=['تعبانة','مستعملة','نظيفة'];
+// نسخة التجربة (try.js): كل شي مفتوح وحفظها لحاله
+const TRY=self.TRY||0,KEY=TRY?'haraj-try-2':'haraj-aljomaa-1',DAY=360,CM=[.55,.85,1.1],CN=['تعبانة','مستعملة','نظيفة'];
 let S,Z=0,V={v:'market'},say='',mood=0,cust=[],gone=[],modal=null,auc=null;
 
-const fresh=()=>{const s={v:1,cash:300,rep:0,day:1,t:0,lv:0,uid:1,inv:[],stock:{},tools:[],seen:{},ev:0,lastEv:0,tot:0,led:{buy:0,sell:0,n:0},snd:{music:true,fx:true},intro:0,won:0,worker:0,cheap:null,f:null};S=s;restock();boot();return s};
+const fresh=()=>{const s={v:1,cash:300,rep:0,day:1,t:0,lv:0,uid:1,inv:[],stock:{},tools:[],seen:{},ev:0,lastEv:0,tot:0,led:{buy:0,sell:0,n:0},snd:{music:true,fx:true},intro:0,won:0,worker:0,cheap:null,f:null};if(TRY)Object.assign(s,{cash:100000,rep:120,lv:3,tools:TOOLS.map(t=>t.id).filter(t=>t!='worker'),worker:1,try:1});S=s;restock();boot();if(TRY){S.f.tut=1;S.f.pl=2;S.f.xp=9000;newDay()}return s};
 // مكان البضاعة: كل سوق له بضاعته
-const SK=(id,z=Z)=>z?id+z:id,ph=()=>S.t<130?0:S.t<240?1:2,isOpen=z=>!z||S.f?.pl>=z||S.rep>=PLACES[z].rep&&S.day>=PLACES[z].u,has=id=>id=='worker'?S.worker:S.tools.includes(id);
+const SK=(id,z=Z)=>z?id+z:id,ph=()=>S.t<130?0:S.t<240?1:2,isOpen=z=>!z||TRY||S.f?.pl>=z||S.rep>=PLACES[z].rep&&S.day>=PLACES[z].u,has=id=>id=='worker'?S.worker:S.tools.includes(id);
 function mk(t,s,rr=.07){const b=ITEMS[t],honest=s?s.honest:.6,cond=pick([0,1,1,2,2]),flaw=ch(honest<.3?.42:.24),rare=ch(rr);
  let per=b.base*CM[cond]*(flaw&&honest>.5?.5:1)*(s&&s.odd?rnd(.4,1.7):rnd(.75,1.2)),ask=r5(per*1.2);
  return{id:S.uid++,t,cond,flaw,rare,k:{},ask,min:r5(ask*(s?s.floor:.6)*rnd(.9,1.08)),pat:s?s.pat:4,used:{},r:0}}
@@ -59,7 +60,7 @@ function pre(){pre=()=>{};const el=$('load');if(!el)return;let end=0,shut=0,art=
 // السعر بصوت الشخصية: قطع مسجلة تتركّب، مثل «ميتين» «وخمسة وثلاثين» «ريال»
 const num=(w,p)=>{const o=[];for(const v of[p-p%1000,p%1000-p%100,p%100])if(v)o.push(`${w}_${o.length?'w':'n'}${v}`);return o.length&&o.every(i=>self.VOICES?.[w]?.[i.slice(w.length+1)])?o:[]};
 // كلام من talk.js: ينقال ويرجع نصه
-const talk=(w,k,p=0,wait)=>{const t=TALK[w][k];Snd.voice([`${w}_${k}`,...(/\{p\}/.test(t)?num(w,p):[])],wait);return fill(t,p)};
+const talk=(w,k,p=0,wait)=>{const t=TALK[w][k];Snd.voice([`${w}_${k}`,...(/\{p\}/.test(t)?num(w,p):[])],wait);return fill(w=='you'&&self.GIRL?TALK.gal[k]:t,p)};
 const me=(k,p,wait)=>toast(talk('you',k,p,wait));
 function line(s,k,p,m,more=[]){let n=draw(s.id+k,s[k].length);if(!Snd.ready(`${s.id}_${k}_${n+1}`)){const a=s[k].map((_,i)=>i).filter(i=>Snd.ready(`${s.id}_${k}_${i+1}`));if(a.length)n=pick(a)}const t=s[k][n];say=fill(t,p);mood=m;Snd.voice([`${s.id}_${k}_${n+1}`,...(/\{p\}/.test(t)?num(s.id,p):[]),...more])}
 const speak=(s,k,p,m=0)=>line(s,k,p,m);
@@ -77,7 +78,17 @@ function facts(i){const k=i.k,o=[];
  if(k.flaw)o.push(i.flaw?'<span class="bad">فيها عيب</span>':'<span class="good">سليمة من العيوب</span>');
  if(k.rare&&i.rare)o.push(`<b class="good">نادرة: ${ITEMS[i.t].rare}</b>`);
  const w=S.f.order;return (w&&!w.d&&w.t==i.t?`<b class="tagx">طلب ${FL[w.w].n} بـ ${fmt(w.p)}</b> `:'')+(isHot(i.t)?'<b class="tagx h">موضة اليوم</b> ':'')+(o.join('، ')||'ما تعرف عنه شي للحين')}
-const slider=(min,max,v,lab)=>`<div class="sl"><label for="sl">${lab}<b><output id="out">${fmt(v)}</output></b></label><button class="b" data-a="step:-5" aria-label="نقّص خمسة">−</button><input id="sl" type="range" min="${min}" max="${max}" step="5" value="${v}"><button class="b" data-a="step:5" aria-label="زِد خمسة">+</button></div>`;
+// رسومات صغيرة للأزرار
+const IC={tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1.400"/>',heart:'<path d="M12 20Q2 13 3 7q2-5 7-2l2 2 2-2q5-3 7 2 1 6-9 13z"/>',lens:'<circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/>',flaw:'<path d="M12 3l10 18H2zM12 10v5M12 18v.2"/>',star:'<path d="M12 3l2.800 6 6.200.8-4.600 4.400 1.200 6.300L12 17.300 6.400 20.500l1.200-6.300L3 9.800 9.200 9z"/>',praise:'<path d="M7 11v10H3V11zM7 12l4-9q3 0 3 3v4h6q1 0 1 2l-2 7q-1 2-3 2H7"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="M12 8l-2 6 4 3 1 5M10 14l-3 7M12 9l4 3 3-1M12 9l-4 2-1 3"/>',last:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',deal:'<path d="M2 8l5-3 5 2 5-2 5 3v8l-4 1-5 4-6-4-5-1zM12 7l-4 4q2 2 4 0l6 6"/>',cash:'<path d="M2 6h20v12H2z"/><circle cx="12" cy="12" r="3"/>',ask:'<path d="M3 4h18v12H11l-5 5v-5H3zM9.500 8.500q.5-2 2.500-2t2.500 2-2.500 2.500M12 13.500v.2"/>',call:'<path d="M3 10v4l11 5V5zM14 9q4 1 4 3t-4 3M6 15l1 6h3l-1-5"/>',box:'<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>',door:'<path d="M5 21V3h11v18zM13 12v.2M16 21h4"/>',back:'<path d="M9 5l7 7-7 7"/>',fix:'<path d="M14 7a5 5 0 0 1 7-4l-3 3 1 2 2 1 3-3M14 7L4 17l3 3 10-10"/>',no:'<path d="M5 5l14 14M19 5L5 19"/>',shine:'<path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+// وش تعرف عن الغرض: ثلاث خانات واضحة، واللي ما تعرفه عليه علامة استفهام
+const chips=i=>{const k=i.k,c=(n,t,v,q)=>`<span class="chp ${v==null?'un':q}">${ic(n)}<small>${t}</small><b>${v??'؟'}</b></span>`;
+ return `<div class="chs">${c('heart','الحالة',k.cond?CN[i.cond]:null,['no','md','ok'][i.cond])}${c('flaw','العيوب',k.flaw?i.flaw?'فيها عيب':'سليمة':null,i.flaw?'no':'ok')}${c('star','الندرة',k.rare?i.rare?'نادرة':'عادية':null,i.rare?'gd':'md')}</div>`};
+const ribs=i=>{const w=S.f.order,o=[];if(w&&!w.d&&w.t==i.t)o.push(`<b class="tagx">طلب ${FL[w.w].n} بـ ${fmt(w.p)}</b>`);if(isHot(i.t))o.push('<b class="tagx h">موضة اليوم</b>');if(i.k.rare&&i.rare)o.push(`<b class="tagx g">${ITEMS[i.t].rare}</b>`);return o.length?`<div class="ribs">${o.join('')}</div>`:''};
+const tile=(t,v,c='')=>`<div class="tl ${c}"><small>${t}</small><b>${v}</b></div>`;
+// رقم السلايدر يتحدّث في كل مكان مكتوب فيه: الزر والربح المتوقع
+const setO=v=>{v=+v;const e=$('sl');e.style.setProperty('--f',(v-e.min)/Math.max(1,e.max-e.min)*100+'%');$('out').textContent=fmt(v);for(const x of document.querySelectorAll('[data-lv]')){const p=x.dataset.lv,d=v-p;x.textContent=p===''?fmt(v):(d>0?'+':'')+fmt(d);if(p!=='')x.className=d<0?'bad':'good'}};
+const slider=(min,max,v,lab)=>`<div class="sl"><label for="sl">${lab}<b><output id="out">${fmt(v)}</output></b></label><button class="b" data-a="step:-5" aria-label="نقّص خمسة">−</button><input id="sl" type="range" min="${min}" max="${max}" step="5" value="${v}" style="--f:${(v-min)/Math.max(1,max-min)*100}%"><button class="b" data-a="step:5" aria-label="زِد خمسة">+</button></div>`;
 const hearts=(n,m)=>`<span class="hearts" role="img" aria-label="الصبر ${n} من ${m}">${Array.from({length:m},(_,x)=>`<svg viewBox="0 0 24 22"><path d="M12 20Q1 12 2 6q2-6 8-3l2 2 2-2q6-3 8 3 1 6-10 14z" fill="${x<n?'#d8232a':'#8c7a68'}" stroke="#2b1a12" stroke-width="2.4"/></svg>`).join('')}</span>`;
 const wall=(t,c)=>img('w-'+t+c,1000,450,()=>wallIn(t,c),'bg',1.6),counter=w=>img('c-'+w,1000,190,()=>counterIn(w),'cnt',1.6);
 const town=(z=Z,p=z==2?2:ph())=>img(`t-${z}${p}`,1000,450,()=>placeIn(z,p),'bg',1.6),gmat=c=>img('g-'+c,1000,250,()=>gmatIn(c),'cnt gm',1.6);
@@ -95,7 +106,7 @@ const ctr=s=>{const t=spot()?.t,p=t=='truck'?(s.id=='saad'?'#e2dac6':'#b83a3f'):
 const JP=self.JPILE=+(self.JPILE??1),hsd=()=>V.s.length*3+V.s.charCodeAt(1);
 const heap=c=>`<button class="heap ${c}" data-a="junk" aria-label="كومة خردة">${img(`h-${c}${V.s}`,1000,230,()=>heapIn(JP,hsd(),1000,230,0,c=='hk'?.3:0),'',1.7)}</button>${night()}`;
 const sideH=c=>[1,-1].map(q=>`<button class="heap hs ${c} ${q<0?'r':''}" data-a="junk" aria-label="خردة على الطرف">${img(`hs${q}-${V.s}`,430,230,()=>heapIn(JP,hsd()+q+2,430,230,q),'',1.8)}</button>`).join('');
-const back=v=>`<button class="b bk" data-a="go:${v}">رجوع</button>`;
+const back=v=>`<button class="b bk" data-a="go:${v}">${ic('back')}رجوع</button>`;
 const bubble=(c='')=>`<div class="say ${c}" aria-live="polite">${say}</div>`;
 const stand=(html,m=0)=>`<div class="act bob"><div class="${m<0?'mad':m>0?'joy':''}">${html}</div></div>`;
 const walk=c=>{const e=performance.now()-c.t0;return `left:${c.slot*33+1}%;--d:${160+(3-c.slot)*200}px;--t:${c.dur}ms;--n:${Math.max(1,Math.round(c.dur/380))};--e:${-Math.round(e)}ms`};
@@ -109,7 +120,7 @@ const FXI={shoes:'stink',batt:'spark',plasma:'spark',genset:'smoke',boatm:'smoke
 const FXS={stink:'<path d="M5 22Q1 17 5 12T5 2" stroke="#3d5a12" stroke-width="4.600"/><path d="M5 22Q1 17 5 12T5 2" stroke="#b6e04a" stroke-width="2.600"/>',smoke:'<circle cx="5" cy="12" r="4.500" fill="#8d8a86" stroke="none"/>',spark:'<path d="M6 2L2 12h4l-2 9 5-12H5z" fill="#ffe27a" stroke="#c98a22" stroke-width="1"/>',note:'<path d="M3 19V5l6-2v13" stroke="#2b1a12"/><circle cx="2.500" cy="19" r="2.200" fill="#2b1a12"/><circle cx="8" cy="16" r="2.200" fill="#2b1a12"/>',shine:'<path d="M5 2l1.400 8L10 12l-3.600 2L5 22l-1.400-8L0 12l3.600-2z" fill="#fffbe0" stroke="none"/>'};
 const ixf=t=>{const k=FXI[t];return FXS[k]?`<i class="ix ${k}">${[0,1,2].map(i=>`<svg viewBox="-2 0 14 24" fill="none" stroke-width="2.400" stroke-linecap="round" style="--i:${i}">${FXS[k]}</svg>`).join('')}${k=='stink'?'<em></em><em></em>':''}</i>`:''};
 // الصورة الكبيرة: القطعة التعبانة يبان عليها الوسخ إذا عرفت حالتها، وإذا لمستها تتحرك
-const big=i=>`<button class="big ${FXI[i.t]||''}" data-a="poke" aria-label="${ITEMS[i.t].n}">${pic(i.t,'','',i.k.cond&&!i.cond?1:0)}${ixf(i.t)}</button>`;
+const big=(i,c='#1f6f8f')=>`<div class="pln">${img('pln'+c,240,150,()=>plnIn(c),'',2)}</div>${ribs(i)}<button class="big ${FXI[i.t]||''}" data-a="poke" aria-label="${ITEMS[i.t].n}">${pic(i.t,'','',i.k.cond&&!i.cond?1:0)}${ixf(i.t)}</button>`;
 const VIEWS={
  market(){const z=Z,p=z==2?2:ph(),W=$('game').clientWidth,at=(x,w,y)=>{const m=Math.min(w*W/100,w>26?250:w>21&&y<300?188:w*9.4);return `left:${(x*W/100+(w*W/100-m)/2).toFixed(1)}px;width:${m.toFixed(1)}px;bottom:${450-y}px`};
   const o=S.f.order,has=o&&!o.d&&S.inv.some(i=>i.t==o.t),row=f=>PLACES[z].L.filter(q=>q.y>300==f).map(q=>{const s=SELLERS.find(x=>x.id==q.id);return `<button class="st ${q.t}${q.flip?' fl':''}${q.y>300?' fr':''}${q.x>50?' rt':''}" style="${at(q.x,q.w,q.y)}" data-a="enter:${s.id}">${booth(q,s)}${sign(s.n,SIGN[s.id],mixc(TINT[s.id],'#8a5a34',.1))}</button>`}).join('');
@@ -124,48 +135,50 @@ const VIEWS={
  stall(){const s=curS(),g=S.stock[SK(s.id)],fl=floor();
   const it=i=>`<button class="it ${i.pat<=0?'off':''}" data-a="look:${i.id}">${pic(i.t)}${FXI[i.t]=='stink'?ixf(i.t):''}<span>${ITEMS[i.t].n}</span>${S.f.order&&!S.f.order.d&&S.f.order.t==i.t?'<u>مطلوب</u>':''}${i.pat<=0?'<em>ما يبيعه</em>':i.asked?`<em>${fmt(i.ask)}</em>`:''}</button>`;
   const empty=g.length?'':'<p class="empty">خلّصت بضاعته! ارجع له الجمعة الجاية.</p>',
-   ui=`<div class="sb">${bubble()}<button class="nt" data-a="who:${s.id}"><b>${s.n}</b> ${s.trait}</button></div>`,nav=`${back('market')}${S.inv.length?'<button class="b bk k2" data-a="go:mine">بسطتي</button>':''}`;
+   ui=`<div class="sb">${bubble()}<button class="nt" data-a="who:${s.id}"><b>${s.n}</b> ${s.trait}</button></div>`,nav=`${back('market')}${S.inv.length?`<button class="b bk k2" data-a="go:mine">${ic('box')}بسطتي</button>`:''}`;
   if(fl)return `${town()}${heap('hm')}${gmat(TINT[s.id])}${sideH('fl')}<div class="sitm">${stand(fig(s.id,s.look,fl,mood),mood)}</div>${ui}<div class="top3 five">${g.map(it).join('')||empty}</div>${nav}`;
   const n=g.length>5?Math.floor(PLACES[Z].g/2):2,c=PLACES[Z].g>9?3:2,sh=g.slice(0,n),big=PLACES[Z].g>5,rows=big?[sh.slice(0,c),sh.slice(c)]:[sh];
   return `${scene(s)}${heap('hk')}<div class="mid">${stand(face(s.id,s.look,mood),mood)}</div>${ctr(s)}${sideH('')}${rows.map((r,i)=>r.length?`<div class="shelf ${big?`sm r${i} c${c}`:''}">${r.map(it).join('')}</div>`:'').join('')}
   ${ui}<div class="top3 ${big?'mny':''}" style="--n:${Math.max(3,g.length-n)}">${g.slice(n).map(it).join('')||empty}</div>${nav}`},
  item(){const s=curS(),i=curI();if(!i){V={v:'stall',s:s.id};return VIEWS.stall()}const fl=floor();
   const mx=Math.min(i.ask,Math.floor(S.cash/5)*5),mn=Math.min(mx,r5(i.ask*.25)),dead=i.pat<=0;
-  return `${scene(s)}${heap(fl?'hm':'hk')}${fl?gmat(TINT[s.id]):''}<div class="${fl?'lfs':'lft'}">${stand(fl?fig(s.id,s.look,fl,dead?-1:mood):face(s.id,s.look,dead?-1:mood),mood)}</div>${fl?'':ctr(s)}${sideH(fl?'fl':'')}${bubble('side')}${big(i)}
-  <section class="pan"><div class="hd"><h2>${ITEMS[i.t].n}</h2>${B('go:stall','رجوع','sm')}</div><p class="kv">سعر النظيف بالسوق: <b>${range(i)}</b><br>${facts(i)}</p>
-  ${dead?'<p>زعل عليك وما عاد يبيع هالقطعة اليوم.</p>':`<div class="row">${i.asked?'':B('ask','بكم هذا؟','go')}${B('cond','وش حالته؟','',i.used.cond?'disabled':'')}${B('inspect','افحصه بنفسك','',i.used.ins==S.tools.length+1?'disabled':'')}</div>
-  ${i.asked?`<div class="pr"><span>طالب ${i.ask0>i.ask?`<s>${fmt(i.ask0)}</s> `:''}<b>${fmt(i.ask)}</b> ريال</span>${S.f.tea&&i.pat<s.pat?B('give',`عطه شاي (${S.f.tea})`,'sm'):''}${hearts(i.pat,s.pat)}</div>${mx<5||mx<i.ask*.2?'<p class="bad">فلوسك ما تكفي تفاوض عليه.</p>':slider(mn,mx,Math.max(mn,Math.min(mx,r5(i.ask*.6))),'سومك')+`<div class="row">${B('offer','سُم','go')}${B('take',`خذه بـ ${fmt(i.ask)}`,'bl',S.cash<i.ask?'disabled':'')}</div>`}
-  ${V.aim?aimBar():`<div class="row four">${B('tac:praise','امدح بضاعته','sm',i.used.praise?'disabled':'')}${B('tac:flaw','طلّع فيه عيب','sm',i.used.flaw?'disabled':'')}${B('tac:walk','سوّ نفسك ماشي','sm',i.used.walk?'disabled':'')}${B('tac:last','آخر كلام؟','sm',i.used.last?'disabled':'')}</div>`}`:''}`}</section>`},
- mine(){const l=listed(),w=MW[S.lv],n=LEVELS[S.lv].slots,sz=n<4?104:n<6?92:n<9?64:56;
+  return `${scene(s)}${heap(fl?'hm':'hk')}${fl?gmat(TINT[s.id]):''}<div class="${fl?'lfs':'lft'}">${stand(fl?fig(s.id,s.look,fl,dead?-1:mood):face(s.id,s.look,dead?-1:mood),mood)}</div>${fl?'':ctr(s)}${sideH(fl?'fl':'')}${bubble('side')}${big(i,TINT[s.id])}
+  <section class="pan" style="--tc:${TINT[s.id]}"><div class="hd"><h2>${ITEMS[i.t].n}</h2>${B('go:stall','رجوع','sm')}</div>${chips(i)}
+  ${dead?'<p class="dead">زعل عليك وما عاد يبيع هالقطعة اليوم.</p>':`<div class="row ${i.asked?'':'tall'}">${i.asked?'':B('ask',ic('ask')+'بكم هذا؟','go')}${B('cond',ic('heart')+'وش حالته؟','',i.used.cond?'disabled':'')}${B('inspect',ic('lens')+'افحصه بنفسك','',i.used.ins==S.tools.length+1?'disabled':'')}</div>
+  ${i.asked?`<div class="tls">${tile('طالب',`${i.ask0>i.ask?`<s>${fmt(i.ask0)}</s> `:''}${fmt(i.ask)}`,'hot')}${tile('سعر النظيف بالسوق',range(i).replace(' ريال',''))}<div class="tl"><small>صبره</small>${hearts(i.pat,s.pat)}</div>${S.f.tea&&i.pat<s.pat?B('give',`عطه شاي (${S.f.tea})`,'sm'):''}</div>${mx<5||mx<i.ask*.2?'<p class="bad">فلوسك ما تكفي تفاوض عليه.</p>':slider(mn,mx,Math.max(mn,Math.min(mx,r5(i.ask*.6))),'سومك')+`<div class="row">${B('offer',`${ic('deal')}<span>سُم بـ <i data-lv="">${fmt(Math.max(mn,Math.min(mx,r5(i.ask*.6))))}</i></span>`,'go')}${B('take',`${ic('cash')}<span>خذه بـ ${fmt(i.ask)}</span>`,'bl',S.cash<i.ask?'disabled':'')}</div>`}
+  ${V.aim?aimBar():`<div class="row four">${B('tac:praise',ic('praise')+'امدح بضاعته','sm',i.used.praise?'disabled':'')}${B('tac:flaw',ic('flaw')+'طلّع فيه عيب','sm',i.used.flaw?'disabled':'')}${B('tac:walk',ic('walk')+'سوّ نفسك ماشي','sm',i.used.walk?'disabled':'')}${B('tac:last',ic('last')+'آخر كلام؟','sm',i.used.last?'disabled':'')}</div>`}`:`<div class="tls">${tile('سعر النظيف بالسوق',range(i))}<div class="tl"><small>صبره</small>${hearts(i.pat,s.pat)}</div></div>`}`}</section>`},
+ mine(){const l=listed(),w=MW[S.lv],n=LEVELS[S.lv].slots,W=$('game').clientWidth,sz=n<4?108:n<6?94:n<9?Math.min(78,W*.75/n-9)|0:54;
   const gr=!S.lv,body2=(c,m,m2=1)=>gr?walkS('c'+c.f,FOLK[c.f],m,.52,c.t0/1e3,m2,.9,(c.t0+c.dur)/1e3):cface(c,m);return `${w?wall(...w):town()}${gr?gmat('#1f6f8f'):''}<div class="${gr?'yous':'you'}">${gr?fig(yk,YOU,'sit',l.length?1:0):face(yk,YOU,l.length?1:0)}</div><div class="q ${gr?'gr':''}">${gone.filter(c=>performance.now()<c.t0+c.dur).map(c=>`<div class="cu out" style="${walk(c)}"><div class="stp">${body2(c,c.m,0)}</div>${c.t?`<span class="got">${pic(c.t)}</span>`:''}</div>`).join('')}${cust.map((c,x)=>{const i=S.inv.find(k=>k.id==c.i);return i?`<button class="cu" style="${walk(c)}" data-a="serve:${x}" aria-label="${FL[c.f].n} يبي ${ITEMS[i.t].n}"><div class="stp">${body2(c,c.d.md)}</div><span class="want">${pic(i.t)}${hearts(c.pat,c.d.pat)}</span></button>`:''}).join('')||`<p class="empty">${l.length?'نادِ على الزباين عشان يجونك.':S.inv.length?'سعّر غرض من مخزونك أول.':'مخزونك فاضي. لف على البسطات واشترِ لك شي رخيص.'}</p>`}</div>${gr?'':counter(S.lv<3?1:0)}
-  <div class="tray" style="--s:${sz}px${n>9?`;width:390px;right:auto;left:calc(58.5% - 195px)`:""}">${l.map(i=>`<button class="it" data-a="own:${i.id}" aria-label="${ITEMS[i.t].n}">${pic(i.t)}<em>${fmt(i.price)}</em></button>`).join('')}${Array.from({length:Math.max(0,n-l.length)},()=>'<button class="slot" data-a="go:inv" aria-label="مكان فاضي، اعرض غرض">+</button>').join('')}</div>
-  <div class="dock">${B('call','نادِ على الزباين','go',l.length&&cust.length<3&&S.t<DAY?'':'disabled')}${B('go:inv',`المخزون (${S.inv.length})`)}${B('end','سكّر وروّح')}</div>${back('market')}`},
+  <div class="tray" style="--s:${sz}px${n>9?`;width:412px;right:auto;left:calc(58.5% - 206px)`:""}">${l.map(i=>`<button class="it" data-a="own:${i.id}" aria-label="${ITEMS[i.t].n}">${pic(i.t)}<em>${fmt(i.price)}</em></button>`).join('')}${Array.from({length:Math.max(0,n-l.length)},()=>'<button class="slot" data-a="go:inv" aria-label="مكان فاضي، اعرض غرض">+</button>').join('')}</div>
+  <div class="mst"><div><small>عارض</small><b>${l.length} من ${n}</b></div><div><small>بيعات اليوم</small><b>${S.led.n}</b></div></div><div class="dock">${B('call',ic('call')+'نادِ على الزباين','go',l.length&&cust.length<3&&S.t<DAY?'':'disabled')}${B('go:inv',`${ic('box')}المخزون (${S.inv.length})`)}${B('end',ic('door')+'سكّر وروّح')}</div>${back('market')}`},
  inv(){const nx=LEVELS[S.lv+1],L=LEVELS[S.lv];
   return page('مخزونك',`<p>${L.n}: عارض ${listed().length} من ${L.slots}</p><div class="two">${S.inv.map(i=>`<div class="li">${pic(i.t)}<div><h3>${ITEMS[i.t].n}</h3><p class="kv">شريته بـ ${fmt(i.paid)}${i.price?`، وعارضه بـ <b>${fmt(i.price)}</b>`:''}<br>${facts(i)}</p></div>${B('own:'+i.id,i.price?'عدّل':'سعّر',i.price?'sm':'sm bl')}</div>`).join('')||'<p>ما عندك شي للحين. لف على البسطات واشترِ.</p>'}</div>
-  ${nx?`<div class="li" style="grid-template-columns:150px 1fr auto">${img(yk+'m-'+(S.lv+1),300,204,()=>rich(mineIn(S.lv+1)),'',1.7)}<div><h3>طوّرها إلى ${nx.n}</h3><p class="kv">${nx.slots} أماكن عرض، والإيجار ${nx.fee} كل جمعة</p></div>${nx.u>S.day?`<b class="lkb">${LOCK}الجمعة ${nx.u}</b>`:B('up',sar(nx.c),'bl',S.cash<nx.c?'disabled':'')}</div>`:'<h3>عندك أكبر محل في الحراج!</h3>'}`,'mine')},
+  ${nx?`<div class="li" style="grid-template-columns:150px 1fr auto">${img(yk+'m-'+(S.lv+1),300,204,()=>rich(mineIn(S.lv+1)),'',1.7)}<div><h3>طوّرها إلى ${nx.n}</h3><p class="kv">${nx.slots} أماكن عرض، والإيجار ${nx.fee} كل جمعة</p></div>${nx.u>S.day&&!TRY?`<b class="lkb">${LOCK}الجمعة ${nx.u}</b>`:B('up',sar(nx.c),'bl',S.cash<nx.c?'disabled':'')}</div>`:'<h3>عندك أكبر محل في الحراج!</h3>'}`,'mine')},
  own(){const i=S.inv.find(x=>x.id==V.i);if(!i){V={v:'mine'};return VIEWS.mine()}
   const b=ITEMS[i.t].base,full=!i.price&&listed().length>=LEVELS[S.lv].slots,mx=r5(b*(i.rare&&i.k.rare?6:isHot(i.t)?2.8:2.2)),fx=r5(b*.12),v=i.price||r5(Math.min(mx,Math.max(i.paid*1.35,b*.9))),w=MW[S.lv];
   return `${w?wall(...w)+`<div class="lft">${face(yk,YOU,0)}</div>`+counter(1):town()+gmat('#1f6f8f')+`<div class="lfs">${fig(yk,YOU,'sit',0)}</div>`}${big(i)}
-  <section class="pan"><div class="hd"><h2>${ITEMS[i.t].n}</h2>${B('go:mine','رجوع','sm')}</div><p class="kv">شريته بـ <b>${sar(i.paid)}</b><br>سعر النظيف بالسوق: <b>${range(i)}</b><br>${facts(i)}</p>
-  <div class="row">${B('inspect','افحصه بنفسك','',i.used.ins==S.tools.length+1?'disabled':'')}${i.flaw&&i.k.flaw?B('fix',S.tools.includes('kit')?`صلّحه بـ ${fx}`:'يبي له عدة تصليح','bl',S.tools.includes('kit')&&S.cash>=fx?'':'disabled'):has('polish')&&!i.pl&&i.cond<2?B('polish',`لمّعه بـ ${r5(b*.08)}`,'bl',S.cash<r5(b*.08)?'disabled':''):''}</div>
-  ${slider(5,Math.max(mx,v),v,'سعر العرض')}${full?'<p class="bad">بسطتك مليانة. شيل غرض أو طوّرها.</p>':''}<div class="row">${B('list',i.price?'غيّر السعر':'اعرضه للبيع','go',full?'disabled':'')}${i.price?B('unlist','شيله من العرض'):''}</div></section>`},
+  <section class="pan" style="--tc:#1f6f8f"><div class="hd"><h2>${ITEMS[i.t].n}</h2>${B('go:mine','رجوع','sm')}</div>${chips(i)}
+  <div class="tls">${tile('شريته بـ',fmt(i.paid))}${tile('سعر النظيف بالسوق',range(i).replace(' ريال',''))}<div class="tl"><small>ربحك لو انباع</small><b dir="ltr" data-lv="${i.paid}" class="${v<i.paid?'bad':'good'}">${v>i.paid?'+':''}${fmt(v-i.paid)}</b></div></div>
+  <div class="row">${B('inspect',ic('lens')+'افحصه بنفسك','',i.used.ins==S.tools.length+1?'disabled':'')}${i.flaw&&i.k.flaw?B('fix',ic('fix')+(S.tools.includes('kit')?`صلّحه بـ ${fx}`:'يبي له عدة تصليح'),'bl',S.tools.includes('kit')&&S.cash>=fx?'':'disabled'):has('polish')&&!i.pl&&i.cond<2?B('polish',`${ic('shine')}لمّعه بـ ${r5(b*.08)}`,'bl',S.cash<r5(b*.08)?'disabled':''):''}</div>
+  ${slider(5,Math.max(mx,v),v,'سعر العرض')}${full?'<p class="bad">بسطتك مليانة. شيل غرض أو طوّرها.</p>':''}<div class="row">${B('list',`${ic('tag')}<span>${i.price?'غيّره إلى':'اعرضه بـ'} <i data-lv="">${fmt(v)}</i></span>`,'go',full?'disabled':'')}${i.price?B('unlist',ic('box')+'شيله من العرض'):''}</div></section>`},
  cust(){const c=cust[V.c],i=c&&S.inv.find(x=>x.id==c.i);if(!i){V={v:'mine'};return VIEWS.mine()}
   const w=MW[S.lv];return `${w?wall(...w)+`<div class="lft">${stand(cface(c,mood),mood)}</div>`+counter(S.lv<3?1:0):town()+gmat('#1f6f8f')+`<div class="lfs">${stand(fig('c'+c.f,FOLK[c.f],'sit',mood),mood)}</div>`}${bubble('side')}<button class="nt cn" data-a="who:${FL[c.f].id}"><b>${FL[c.f].n}</b> ${c.d.tr}</button>${big(i)}
-  <section class="pan"><div class="hd"><h2>${ITEMS[i.t].n}</h2>${c.done?'':hearts(c.pat,c.d.pat)}</div><p class="kv">عارضه بـ <b>${fmt(i.price)}</b>، وشريته بـ <b>${fmt(i.paid)}</b><br>${facts(i)}${has('ledger')&&!c.done&&c.offer?`<br>دفتر الزباين: يقدر يوصل <b class="good">${fmt(c.max)}</b>`:''}</p>
-  ${c.done?B('gone','ارجع لبسطتك','bl'):V.aim?aimBar():`${B('cyes',`بعه بـ ${sar(c.offer)}`,'go')}${c.offer<i.price?slider(c.offer,i.price,r5((c.offer+i.price)/2),'سعرك')+B('ccount','رد عليه بسعرك','bl'):''}<div class="row">${i.flaw&&i.k.flaw&&!c.told?B('ctell','علّمه بالعيب'):''}${c.sweet||c.offer>=i.price?'':B('sweet','زيّن له البضاعة')}${B('cno','ما أبيع')}</div>`}</section>`},
+  <section class="pan" style="--tc:#2f7a45"><div class="hd"><h2>${ITEMS[i.t].n}</h2>${c.done?'':hearts(c.pat,c.d.pat)}</div>${chips(i)}
+  <div class="tls">${c.done?'':tile('يدفع لك',fmt(c.offer),'hot')}${tile('عارضه بـ',fmt(i.price))}${tile('شريته بـ',fmt(i.paid))}${c.done?'':tile('ربحك',`<span class="${c.offer<i.paid?'bad':'good'}" dir="ltr">${c.offer>i.paid?'+':''}${fmt(c.offer-i.paid)}</span>`)}</div>${has('ledger')&&!c.done&&c.offer?`<p class="kv">دفتر الزباين: يقدر يوصل <b class="good">${fmt(c.max)}</b></p>`:''}
+  ${c.done?B('gone','ارجع لبسطتك','bl'):V.aim?aimBar():`${B('cyes',`${ic('deal')}<span>بعه بـ ${sar(c.offer)}</span>`,'go')}${c.offer<i.price?slider(c.offer,i.price,r5((c.offer+i.price)/2),'سعرك')+B('ccount',`${ic('ask')}<span>رد عليه بـ <i data-lv="">${fmt(r5((c.offer+i.price)/2))}</i></span>`,'bl'):''}<div class="row">${i.flaw&&i.k.flaw&&!c.told?B('ctell',ic('flaw')+'علّمه بالعيب'):''}${c.sweet||c.offer>=i.price?'':B('sweet',ic('shine')+'زيّن له البضاعة')}${B('cno',ic('no')+'ما أبيع')}</div>`}</section>`},
  tools(){return page('دكان العدة',`<p>كل كم جمعة يوصل الدكان شي جديد.</p><div class="two">${TOOLS.map(t=>{const lk=t.u>S.day&&!has(t.id);return `<div class="li ${lk?'lkd':''}">${pic('t_'+t.id)}<div><h3>${t.n}</h3><p class="kv">${t.d}</p></div>${has(t.id)?'<b class="good">عندك</b>':lk?`<b class="lkb">${LOCK}الجمعة ${t.u}</b>`:B('tool:'+t.id,sar(t.c),'sm bl',S.cash<t.c?'disabled':'')}</div>`}).join('')}</div>`)},
  map(){const c=V.c??Math.min(9,(Math.min(S.day,ROAD)-1)/10|0),d=V.d??(Math.min(9,(Math.min(S.day,ROAD)-1)/10|0)==c?Math.min(S.day,ROAD):c*10+1),on=S.f.go==S.day,r=S.f.rd[d],g=giftN(d),W=$('game').clientWidth;
   return `${img('road'+c,1000,450,()=>roadIn(c),'bg',1.6)}<h1 class="ttl">${img('board',260,66,boardIn,'',2)}<span>${CHAP[c]}</span></h1>
   <div class="rdn">${Array.from({length:10},(_,i)=>{const n=c*10+i+1,[x,y]=NODE(i),q=S.f.rd[n],cu=n==S.day;return `<button class="nd ${n<S.day?'ok':cu?'nw':'no'} ${bigF(n)?'bgf':''} ${n==d?'sel':''}" style="left:${x/10}%;top:${y}px" data-a="nod:${n}" aria-label="الجمعة ${n}">${cu?`<span class="nf">${face(yk,YOU,1)}</span>`:n>S.day&&gift(n)?`<span class="gf">${GIFT}</span>`:''}<b>${n>S.day?LOCK:''}${n}</b>${n<S.day?starS(q?.[0]??0):''}</button>`}).join('')}</div>
   ${c?'<button class="pgb r" data-a="chap:-1" aria-label="الدرب اللي قبل"></button>':''}${c<9?'<button class="pgb l" data-a="chap:1" aria-label="الدرب اللي بعد"></button>':''}
-  <section class="rdp"><div><h2>الجمعة ${S.day>ROAD&&d==ROAD?S.day:d}${bigF(d)?' <small>جمعة كبيرة</small>':''}</h2>${d<S.day&&S.day<=ROAD?`<p>${r?`أخذت ${r[0]} من 3 نجوم، والفرق في جيبك <b dir="ltr">${fmt(r[1])}</b>`:'خلّصتها.'}</p>`:`<p>${d>S.day?'':howT(d)}3 نجوم تعطيك <b class="good">${fmt(starR(3,d))} ريال</b> و <b>${starX(3,d)} خبرة</b></p>`}${g.length?`<p class="gfl">${GIFT}<span>${d>S.day?'يفتح لك':'انفتح لك'}: ${g.slice(0,5).join('، ')}${g.length>5?' وغيرها':''}</span></p>`:''}</div>${d==S.day||S.day>ROAD?B('fri',on?'كمّل الجمعة':'ابدأ الجمعة','go'):d>S.day?`<b class="lkb">${LOCK}مقفولة</b>`:starS(r?.[0]??0,'l')}</section>`},
+  <section class="rdp"><div><h2>الجمعة ${S.day>ROAD&&d==ROAD?S.day:d}${bigF(d)?' <small>جمعة كبيرة</small>':''}</h2>${d<S.day&&S.day<=ROAD?`<p>${r?`أخذت ${r[0]} من 3 نجوم، والفرق في جيبك <b dir="ltr">${fmt(r[1])}</b>`:'خلّصتها.'}</p>`:`<p>${d>S.day?'':howT(d)}3 نجوم تعطيك <b class="good">${fmt(starR(3,d))} ريال</b> و <b>${starX(3,d)} خبرة</b></p>`}${g.length?`<p class="gfl">${GIFT}<span>${d>S.day?'يفتح لك':'انفتح لك'}: ${g.slice(0,5).join('، ')}${g.length>5?' وغيرها':''}</span></p>`:''}</div>${TRY&&d!=S.day?B('tday:'+d,'جرّب هالجمعة','go'):d==S.day||S.day>ROAD?B('fri',on?'كمّل الجمعة':'ابدأ الجمعة','go'):d>S.day?`<b class="lkb">${LOCK}مقفولة</b>`:starS(r?.[0]??0,'l')}</section>`},
  rank(){const k=gradeOf(S.f.xp);return page('رتبتك',`<div class="rkh">${badge(k)}<div><h2>${GRADE[k]}</h2><div class="bar"><i style="width:${rkP()}%"></i></div><p class="kv">خبرتك <b>${fmt(S.f.xp)}</b>${k<GRADE.length-1?`، وباقي <b>${fmt(xpAt(k+1)-S.f.xp)}</b> على رتبة <b>${GRADE[k+1]}</b>`:'، ووصلت القمة'}. الخبرة تجيك من البيع والشراء والأهداف ونجوم الجمعة.</p></div></div>
   <div class="rkl">${GRADE.map((n,i)=>`<div class="${i<k?'ok':i==k?'nw':''}">${badge(i)}<b>${n}</b><small>${fmt(xpAt(i))}</small></div>`).join('')}</div>`,'back')},
- me(){const m={...MDEF,...S.f.me},t=MLOOK[V.t||0],[,k,o,c,cn]=t;
-  return `${town()}<section class="paper dr"><div class="hd"><h2>ضبط شخصيتك</h2><div class="hdr">${B('mrand','شكّلني على كيفك','sm')}${B('mdone','تمام، كذا حلو','sm go')}</div></div>
-  <div class="drs"><div class="drp">${fig(yk,YOU,'stand',V.sm?1:0)}</div><div class="dro"><div class="tabs" role="tablist">${MLOOK.map((x,i)=>`<button role="tab" aria-selected="${i==(V.t||0)}" data-a="mtab:${i}">${x[0]}</button>`).join('')}</div>
-  ${c?`<div class="sws"><span>${cn}</span>${MINK[c].map((x,i)=>`<button class="sw ${m[c]==i?'on':''}" style="background:${x}" data-a="mset:${c}|${i}" aria-label="${cn} ${i+1}"></button>`).join('')}</div>`:''}
-  <div class="opts">${o.map(([v,n],i)=>{const l=mlook({...m,[k]:v}),b=/pc|jk/.test(k);return `<button class="op ${k=='pc'?'p':''} ${b||/head|jk/.test(k)?'':'z'} ${m[k]==v?'on':''}" data-a="mset:${k}|${i}">${b?fig(mkey({...m,[k]:v}),l):face(mkey({...m,[k]:v}),l)}<b>${n}</b></button>`}).join('')}</div></div></div></section>`},
+ me(){const m=mfull(S.f.me),T=mtabs(m),t=T[V.t||0],[,k,o,c,cn]=t,sx=(x,n)=>{const q=m.g==x?m:S.f.mo?.[x]||(x=='f'?FDEF:MDEF);return `<button class="sx ${m.g==x?'on':''}" data-a="msex:${x}" aria-pressed="${m.g==x}"><span>${face(mkey(q),mlook(q),1)}</span><b>${n}</b></button>`};
+  return `${town()}<section class="paper dr"><div class="hd"><h2>ضبط شخصيتك</h2><div class="sxs">${sx('m','ولد')}${sx('f','بنت')}</div><div class="hdr">${B('mrand','شكّلني على كيفك','sm')}${B('mdone','تمام، كذا حلو','sm go')}</div></div>
+  <div class="drs"><div class="drp">${fig(yk,YOU,'stand',V.sm?1:0)}</div><div class="dro"><div class="tabs" role="tablist">${T.map((x,i)=>`<button role="tab" aria-selected="${i==(V.t||0)}" data-a="mtab:${i}">${x[0]}</button>`).join('')}</div>
+  ${c?`<div class="sws"><span>${cn}</span>${MINK[c].map((x,i)=>`<button class="sw ${m[c]==i?'on':''} ${x?'':'nil'}" style="background:${x||'#fff8e6'}" data-a="mset:${c}|${i}" aria-label="${cn} ${i+1}"></button>`).join('')}</div>`:''}
+  <div class="opts">${o.map(([v,n],i)=>{const mm={...m,[k]:v,...(k=='ear'?{head:m.g=='f'?'pony':'slick'}:{})},l=mlook(mm),b=/pc|jk/.test(k);return `<button class="op ${k=='pc'?'p':''} ${b||/head|jk|ear/.test(k)?'':'z'} ${m[k]==v?'on':''}" data-a="mset:${k}|${i}">${b?fig(mkey(mm),l):face(mkey(mm),l)}<b>${n}</b></button>`}).join('')}</div>${k=='ear'&&earHid(m)?'<p class="kv">الأذاني مغطّاة الحين. تبان إذا غيّرت لبس الراس أو تسريحة الشعر.</p>':''}</div></div></section>`},
  rep(){const nx=RANKS.find(r=>r[0]>S.rep),li=(t,n)=>`<li><span>${t}</span><b class="${n<0?'bad':'good'}" dir="ltr">${n>0?'+':''}${n}</b></li>`,l=S.f.rl||[];
   return page('سمعتك في الحراج',`<p>السمعة هي كلام الناس عنك. كل ما زادت فتحت لك أسواق جديدة، ودفع لك الزباين أكثر، وجاك ناس أكثر.</p>
   <div class="rks">${RANKS.map(([n,t])=>`<div class="${S.rep>=n?'ok':''}"><b>${t}</b>${n}</div>`).join('')}</div><p class="kv">عندك <b>${S.rep}</b>${nx?`، وباقي <b>${nx[0]-S.rep}</b> على درجة <b>${nx[1]}</b>`:'، ووصلت القمة'}.</p>
@@ -179,7 +192,7 @@ const VIEWS={
   <p><b>أخلاقه:</b> ${b.a}</p><p><b>شكله:</b> ${b.l}</p><p><b class="good">وش يرضيه:</b> ${b.up}</p><p><b class="bad">وش يزعله:</b> ${b.dn}</p><p class="tip"><b>نقطة ضعفه:</b> ${b.tip}</p>${s?`<p class="kv">يبيع: ${s.goods.map(t=>ITEMS[t].n).join('، ')}</p>`:''}${B('hear:'+V.id,'اسمع صوته','sm bl')}</div></div>`,'back').replace('class="paper"','class="paper np"')},
  book(){const n=Object.keys(S.seen).length;
   return page('دفتر التاجر',`<div class="row">${B('me','ضبط شخصيتك','sm bl')}</div><p>رتبتك <b>${GRADE[gradeOf(S.f.xp)]}</b>، وسمعتك <b>${S.rep}</b> (${rank()})، وربحك من أول يوم <b dir="ltr">${fmt(S.tot)}</b> ريال.</p><div class="bar"><i style="width:${rkP()}%"></i></div>
-  <p>هدفك: المحل الكبير ورتبة شيخ الحراج. أطول سلسلة ربح: <b>${S.f.best}</b></p><h3>الأوسمة: ${Object.keys(S.f.med).length} من ${MEDALS.length}</h3><div class="meds">${MEDALS.map(m=>`<div class="${S.f.med[m.id]?'ok':''}"><b>${m.n}</b>${m.d}</div>`).join('')}</div><h3>الأغراض اللي مرّت عليك: ${n} من ${Object.keys(ITEMS).length}</h3><div class="book">${Object.keys(ITEMS).map(t=>S.seen[t]?`<div>${pic(t)}${ITEMS[t].n}</div>`:'<div class="no">؟</div>').join('')}</div>`)}
+  <p>هدفك: المحل الكبير ورتبة ${GRADE.at(-1)}. أطول سلسلة ربح: <b>${S.f.best}</b></p><h3>الأوسمة: ${Object.keys(S.f.med).length} من ${MEDALS.length}</h3><div class="meds">${MEDALS.map(m=>`<div class="${S.f.med[m.id]?'ok':''}"><b>${m.n}</b>${m.d}</div>`).join('')}</div><h3>الأغراض اللي مرّت عليك: ${n} من ${Object.keys(ITEMS).length}</h3><div class="book">${Object.keys(ITEMS).map(t=>S.seen[t]?`<div>${pic(t)}${ITEMS[t].n}</div>`:'<div class="no">؟</div>').join('')}</div>`)}
 };
 const aimBar=()=>`<div class="aim"><div class="trk"><i style="left:${V.aim.z-17}%;width:34%"></i><i class="g" style="left:${V.aim.z-V.aim.w}%;width:${V.aim.w*2}%"></i><b id="mk"></b></div>${B('hit','الحين!','go')}</div>`;
 const aimAt=()=>50-48*Math.cos((performance.now()-V.aim.t0)/V.aim.T*6.283);
@@ -232,7 +245,7 @@ function news(){const f=S.f,D=[];for(let d=f.ul+1;d<=S.day;d++)D.push(d);f.ul=S.
 function after(){ // بعد كل حركة
  while(party.length){const [k,t,p,x]=party.shift();banner(k,t,p,x)}
  if(modal)return;
- if(!S.won&&S.lv==3&&gradeOf(S.f.xp)==GRADE.length-1){S.won=1;Snd.event();ask('صرت شيخ الحراج!',`${talk('you','win',0,1)}<br>من 300 ريال إلى أكبر محل، في ${S.day} جمعة.`,[['كمّل اللعب',()=>{}]],face(yk,YOU,1));return}
+ if(!S.won&&S.lv==3&&gradeOf(S.f.xp)==GRADE.length-1){S.won=1;Snd.event();ask(self.GIRL?'صرتِ شيخة الحراج!':'صرت شيخ الحراج!',`${talk('you','win',0,1)}<br>من 300 ريال إلى أكبر محل، في ${S.day} جمعة.`,[['كمّل اللعب',()=>{}]],face(yk,YOU,1));return}
  if(S.t>=DAY&&!cust.some(c=>!c.done)&&V.v!='item'){endDay();return}
  if(V.v!='market')return;if(S.f.ul<S.day&&news())return;if(S.f.news)return paper();
  const n=S.f.pl+1;if(n<PLACES.length&&isOpen(n)){S.f.pl=n;confetti();Snd.event();note(PLACES[n].n,talk('you','new'+n,0,1),face(yk,YOU,1));return}
@@ -290,7 +303,7 @@ const done={};function prep(z){if(done[z])return bakeNow();done[z]=1;const v=V,o
  if(!z){V={v:'map'};VIEWS.map();V={v:'mine'};VIEWS.mine();for(const t in ITEMS)if(!ITEMS[t].z&&ulk(t,S.day))pic(t);FOLK.forEach((f,i)=>{cface({f:i});cface({f:i},1);walkS('c'+i,f)})}V=v;Z=o;mood=m;return bakeNow()}
 let yk='you';const mkey=m=>'y'+Object.keys(MDEF).map(k=>m[k]).join('_');
 // يطبّق شكل اللاعب، ويمسح صور الأشكال القديمة من الذاكرة
-function dress(){const m={...MDEF,...S.f.me};for(const k in YOU)delete YOU[k];Object.assign(YOU,mlook(m));yk=mkey(m)}
+function dress(){const m=mfull(S.f.me);self.GIRL=m.g=='f';grades(self.GIRL);for(const k in YOU)delete YOU[k];Object.assign(YOU,mlook(m));yk=mkey(m)}
 function mclean(){for(const k in cache)if(/^([fsn]-)?y/.test(k)){URL.revokeObjectURL(cache[k]);delete cache[k]}}
 // أول مرة يدخل سوق: ستارة صغيرة لين تتجهّز صوره
 function travel(z){const f=()=>{Z=z;spend(3);V={v:'market'}};if(done[z]&&!bakes)return f();const e=fx(`<div class="trv"><h2>${PLACES[z].n}</h2><p>نفرش البسطات...</p></div>`,60000);$('view').inert=true;
@@ -300,10 +313,13 @@ const bk0=()=>{let b=V;while(b&&/^(map|rank|rep)$/.test(b.v)&&b.bk)b=b.bk;return
 const A={
  me(){V={v:'me',bk:V.v=='me'?V.bk:V}},
  mtab(i){V.t=+i},
- mset(x){const [k,i]=x.split('|'),t=MLOOK.find(t=>t[1]==k);S.f.me={...MDEF,...S.f.me,[k]:t?t[2][i][0]:+i};dress()},
- mrand(){S.f.me=mrand();V.sm=1;dress()},
- mdone(){S.f.me={...MDEF,...S.f.me};V={v:S.f.go==S.day?'market':'map'};self.NOBAKE=0;mclean()},
+ mset(x){const [k,i]=x.split('|'),m=mfull(S.f.me),t=mtabs(m).find(t=>t[1]==k);S.f.me={...m,[k]:t?t[2][i][0]:+i};dress()},
+ // كل واحد منهم له شكله المحفوظ، فلو رجعت له تلقاه
+ msex(x){const m=mfull(S.f.me);if(m.g==x)return;S.f.mo||={};S.f.mo[m.g]=m;S.f.me=S.f.mo[x]||{...(x=='f'?FDEF:MDEF)};V.t=0;V.sm=1;dress();Snd.voice('you_call_6')},
+ mrand(){S.f.me=mrand(mfull(S.f.me).g);V.sm=1;dress()},
+ mdone(){S.f.me=mfull(S.f.me);V={v:S.f.go==S.day?'market':'map'};self.NOBAKE=0;mclean()},
  map(){if(V.v!='map')V={v:'map',bk:bk0()}},
+ tday(n){S.day=+n;S.t=0;cust=[];S.stock={};restock();newDay();S.f.ul=S.day;S.f.go=S.day;V={v:'market'};Snd.event()},
  fri(){const n=S.f.go!=S.day;S.f.go=S.day;V=!n&&V.bk&&V.bk.v!='me'?V.bk:{v:'market'};if(n)Snd.event()},
  nod(n){V.d=+n},
  chap(k){const w=Math.min(9,(Math.min(S.day,ROAD)-1)/10|0);V.c=Math.max(0,Math.min(9,(V.c??w)+ +k));V.d=undefined},
@@ -314,7 +330,7 @@ const A={
  who(id){V={v:'who',id,bk:V}},
  hear(id){Snd.voice(`${id}_${SELLERS.some(s=>s.id==id)?'greet':'hi'}_1`);return true},
  go(v){if(v=='back'){V=V.bk||{v:'market'};return}const from=V.v;if(v!='mine'&&v!='inv')cust=[];if(v=='stall'){V={v,s:V.s}}else V={v};if(v=='market'&&(from=='stall'||from=='mine'))pickup()||ball()||maybe()},
- zone(){ask('وين تروح؟','<p class="kv">كل سوق له بضاعته وبسطاته.</p>',PLACES.map((p,z)=>[z==Z?`${p.n} (أنت هنا)`:!isOpen(z)?`${p.n}، يفتح ${S.day<p.u?`الجمعة ${p.u}`:`بسمعة ${p.rep}`}`:z==2&&ph()<2?`${p.n}، يفتح بعد المغرب`:p.n,()=>{if(z==Z)return;if(!isOpen(z))return S.rep<PLACES[z].rep?me('zone'+z):toast(`يفتح الجمعة ${PLACES[z].u}`);if(z==2&&ph()<2)return me('shut');travel(z)}]))},
+ zone(){ask('وين تروح؟','<p class="kv">كل سوق له بضاعته وبسطاته.</p>',PLACES.map((p,z)=>[z==Z?`${p.n} (أنت هنا)`:!isOpen(z)?`${p.n}، يفتح ${S.day<p.u?`الجمعة ${p.u}`:`بسمعة ${p.rep}`}`:z==2&&ph()<2&&!TRY?`${p.n}، يفتح بعد المغرب`:p.n,()=>{if(z==Z)return;if(!isOpen(z))return S.rep<PLACES[z].rep?me('zone'+z):toast(`يفتح الجمعة ${PLACES[z].u}`);if(z==2&&ph()<2&&!TRY)return me('shut');travel(z)}]))},
  junk(){const k='junk'+(draw('junk',3)+1);toast(talk('you',k));$('toast').classList.add('tr');return true},
  cat(){Snd.meow();if(S.f.ct!=S.day){S.f.ct=S.day;if(ch(.4)){S.cash+=10;coins();me('cat',0,1)}}},
  tea(){if(S.f.tea>=3){toast('معك 3 أكواب، عطها البايعين أول.');return}if(S.cash<5)return Snd.bad();S.cash-=5;S.f.tea++;spend(1);Snd.buy();me('tea')},
@@ -328,7 +344,7 @@ const A={
   if(el?T.includes('meter'):T.includes('lens')){i.k.flaw=1;o.push(i.flaw?'bad':'ok')}
   if(T.includes('loupe')){i.k.rare=1;o.push(i.rare?'rareyes':'rareno')}
   if(!o.length)o.push('nothing');Snd.voice(o.map(k=>'you_'+k));toast(o.map(k=>TALK.you[k]).join(' '))},
- step(d){const e=$('sl');e.value=+e.value+ +d;$('out').textContent=fmt(e.value);return true},
+ step(d){const e=$('sl');e.value=+e.value+ +d;setO(e.value);return true},
  offer(){const i=curI(),s=curS(),o=+$('sl').value;spend(3);i.r++;
   if(o>=i.ask||(o>=i.min&&(o>=i.ask*.8||i.r>1||ch(.5))))return deal(i,o);
   const low=o<i.min*.6;if(lose(i,s,low?2:1))return;
@@ -353,7 +369,7 @@ const A={
  list(){const i=curI();i.price=+$('sl').value;V={v:'mine'};me('list')},
  unlist(){const i=curI();i.price=0;cust=cust.filter(c=>c.i!=i.id);V={v:'mine'}},
  fix(){const i=curI();S.cash-=r5(ITEMS[i.t].base*.12);i.flaw=false;spend(15);Snd.buy();me('fix')},
- up(){const n=LEVELS[S.lv+1];if(S.cash<n.c||n.u>S.day)return;S.cash-=n.c;S.lv++;xp(40);rep(5,'كبّرت بسطتك');Snd.event();confetti();me('up')},
+ up(){const n=LEVELS[S.lv+1];if(S.cash<n.c||n.u>S.day&&!TRY)return;S.cash-=n.c;S.lv++;xp(40);rep(5,'كبّرت بسطتك');Snd.event();confetti();me('up')},
  tool(id){const t=TOOLS.find(x=>x.id==id);if(S.cash<t.c||t.u>S.day||has(id))return;S.cash-=t.c;if(id=='worker')S.worker=1;else S.tools.push(id);xp(15);Snd.buy()},
  polish(){const i=curI(),c=r5(ITEMS[i.t].base*.08);if(S.cash<c||i.cond>1)return;S.cash-=c;i.cond++;i.pl=1;i.k.cond=1;spend(8);Snd.buy();me('polish')},
  end(){ask('تروّح الحين؟',talk('you','leave'),[['إيه، سكّر البسطة',()=>{endDay();return true}],['لا، بقعد',()=>{}]])},
@@ -374,7 +390,7 @@ const A={
   c.offer=Math.min(r5(c.offer+(c.max-c.offer)*c.d.up),Math.max(5,Math.floor(c.max/5)*5));cs('up',c.offer,c.d.md)},
  ctell(){const c=cust[V.c];c.told=1;rep(2,'صارحت زبون بالعيب');did('honest');c.max=Math.min(c.max,r5(c.max*.65));c.offer=Math.min(c.offer,c.max);cs('told',c.offer,1)},
  cno(){cust[V.c].done=1;cs('bye')},
- settings(){const t=k=>S.snd[k]?'شغّالة':'مقفّلة';ask('الإعدادات','<p>تقدمك محفوظ في هذا الجهاز.</p>',[['كمّل اللعب',()=>{}],['ضبط شخصيتك',()=>{A.me()}],[`الموسيقى ${t('music')}`,()=>{S.snd.music=!S.snd.music;Snd.set(S.snd);A.settings()}],[`الأصوات ${t('fx')}`,()=>{S.snd.fx=!S.snd.fx;Snd.set(S.snd);A.settings()}],['ابدأ من الصفر',()=>{ask('تمسح كل شي؟','بترجع بـ 300 ريال وفرشة على الأرض.',[['لا، خلّه',()=>{}],['إيه، امسح',()=>{const s=S.snd;fresh();S.snd=s;S.intro=1;Z=0;dress();V={v:'me'}}]])}]])},
+ settings(){const t=k=>S.snd[k]?'شغّالة':'مقفّلة';ask('الإعدادات','<p>تقدمك محفوظ في هذا الجهاز.</p>',[['كمّل اللعب',()=>{}],['ضبط شخصيتك',()=>{A.me()}],...(TRY?[['بدّل حجم بسطتك (تجربة)',()=>{S.inv.forEach(i=>i.price=0);cust=[];S.lv=(S.lv+1)%4;V={v:'mine'}}]]:[]),[`الموسيقى ${t('music')}`,()=>{S.snd.music=!S.snd.music;Snd.set(S.snd);A.settings()}],[`الأصوات ${t('fx')}`,()=>{S.snd.fx=!S.snd.fx;Snd.set(S.snd);A.settings()}],['ابدأ من الصفر',()=>{ask('تمسح كل شي؟','بترجع بـ 300 ريال وفرشة على الأرض.',[['لا، خلّه',()=>{}],['إيه، امسح',()=>{const s=S.snd;fresh();S.snd=s;S.intro=1;Z=0;dress();V={v:'me'}}]])}]])},
  opt(n){const o=modal.o[n];modal=null;return o[1]()&&0}
 };
 function cs(k,p,m=0,more){line(FL[cust[V.c].f],k,p,m,more)}
@@ -386,11 +402,11 @@ function csell(p){const c=cust[V.c],i=S.inv.find(x=>x.id==c.i),gain=p-i.paid;sol
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
  const j=b.dataset.a.indexOf(':'),k=j<0?b.dataset.a:b.dataset.a.slice(0,j),v=j<0?undefined:b.dataset.a.slice(j+1);
  Snd.init();Snd.tap();if(A[k](v)===true)return;after();render()});
-document.addEventListener('input',e=>{if(e.target.id=='sl')$('out').textContent=fmt(e.target.value)});
+document.addEventListener('input',e=>{if(e.target.id=='sl')setO(e.target.value)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!modal&&V.v!='market'&&V.v!='cust'){A.go(V.bk?'back':V.v=='item'?'stall':V.v=='own'||V.v=='inv'?'mine':'market');after();render()}});
 function fit(){let w=innerWidth,h=innerHeight;const rot=h>w&&matchMedia('(pointer:coarse)').matches;if(rot)[w,h]=[h,w];const lw=Math.max(780,Math.min(1000,w/h*450)),k=Math.min(w/lw,h/450);const g=$('game');g.style.width=lw+'px';g.classList.toggle('nrw',lw<880);self.STK=k;g.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg)':''} scale(${k})`}
 addEventListener('resize',fit);fit();
-function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function start(d){let s=d&&d.v&&(!TRY||d.try)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(s&&s.v==1){S=s;boot()}else fresh();Snd.set(S.snd);dress();if(S.intro)V={v:S.f.me?'map':'me'};
  if(!S.intro){S.intro=1;ask('حراج الجمعة','<p>'+TALK.you.intro+'</p><p><b>الشاطر يشتري برخيص ويبيع بغالي!</b></p>',[['ادخل الحراج',()=>{Snd.voice('you_intro');V={v:'me'}}]],face(yk,YOU,1))}else after();
  render();pre();try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}

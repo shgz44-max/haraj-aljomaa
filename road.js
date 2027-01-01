@@ -2,14 +2,17 @@
 const ROAD=100,CHAP=['حارة البداية','درب القوافل','سوق الطيبين','حي النخيل','ليالي الحراج','درب الذهب','حارة التجار','سوق الندرة','طريق الشيوخ','قمة الحراج'];
 // الرتب: كل رتبة ثلاث درجات، وآخرها شيخ الحراج. زِد كلمة = رتبة جديدة
 const TIT=['متفرّج','صبي بسطة','بيّاع','سمسار','دلّال','تاجر','معلّم','خبير','وكيل','شهبندر'],TCL=['#8d99a3','#a8602f','#4f9a5e','#2b7fa8','#7a4f9a','#c9252d','#2f7a68','#c98a22','#30363d','#8f2f4a'];
-const GRADE=[...TIT.flatMap(t=>[t,t+' أول',t+' ممتاز']),'شيخ الحراج'],xpAt=k=>40*k*k;
+const GRADE=[],xpAt=k=>40*k*k;
+// رتب البنت بصيغتها
+const TITF=['متفرّجة','بنت البسطة','بيّاعة','سمسارة','دلّالة','تاجرة','معلّمة','خبيرة','وكيلة','شهبندرة'];
+const grades=f=>{GRADE.length=0;(f?TITF:TIT).forEach(t=>GRADE.push(t,t+(f?' أولى':' أول'),t+(f?' ممتازة':' ممتاز')));GRADE.push(f?'شيخة الحراج':'شيخ الحراج')};grades();
 const gradeOf=x=>{let k=0;while(k<GRADE.length-1&&x>=xpAt(k+1))k++;return k};
 const badge=k=>{const top=k==GRADE.length-1,c=top?'#e8b13a':TCL[k/3|0],n=k%3+1;return `<svg viewBox="0 0 40 46" class="bdg" aria-hidden="true"><path d="M20 2L37 8V24Q37 37 20 44 3 37 3 24V8z" fill="${c}" stroke="#2b1a12" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 2L37 8V24Q37 37 20 44z" fill="#000" opacity=".18"/><path d="M20 5.5L34 10.400V24Q34 34.500 20 40.600 6 34.500 6 24V10.400z" fill="none" stroke="#ffe7ae" stroke-width="1.3" opacity=".8"/>${top?'<path d="M9 29L8 15l7 5 5-9 5 9 7-5-1 14z" fill="#fff3c8" stroke="#2b1a12" stroke-width="1.6" stroke-linejoin="round"/>':Array.from({length:n},(_,i)=>`<path d="M10 ${25+i*6-n*3+2}l10-6 10 6v4.500l-10-6-10 6z" fill="#ffe7ae" stroke="#2b1a12" stroke-width="1.100" stroke-linejoin="round"/>`).join('')}</svg>`};
 // متى تنفتح البضاعة: عند كل بايع 9 أغراض من البداية و2 غريبة، والباقي دفعات من الأرخص للأغلى
 const GU={},BATCH=[2,4,6,8,10,13,16,19,23,27,31,36,41,46,51,56,61,66,71,76,81,86,91,96,100];
 {const late=SELLERS.flatMap(s=>{const g=s.goods.filter(t=>ITEMS[t].o==s.id||!ITEMS[t].o),n=g.filter(t=>!ITEMS[t].z),z=g.filter(t=>ITEMS[t].z).sort((a,b)=>ITEMS[a].base-ITEMS[b].base);return [...n.slice(9),...z.slice(2)]}).filter((t,i,a)=>a.indexOf(t)==i).sort((a,b)=>ITEMS[a].base-ITEMS[b].base);
  late.forEach((t,i)=>GU[t]=BATCH[Math.floor(i*BATCH.length/late.length)])}
-const ulk=(t,d)=>(GU[t]||0)<=d;
+const ulk=(t,d)=>self.TRY||(GU[t]||0)<=d;
 const unlocks=d=>({goods:Object.keys(GU).filter(t=>GU[t]==d),tools:TOOLS.filter(t=>t.u==d),place:PLACES.filter(p=>p.u==d),lv:LEVELS.filter(l=>l.u==d&&l.c)});
 const gift=d=>{const u=unlocks(d);return u.goods.length+u.tools.length+u.place.length+u.lv.length};
 const giftN=d=>{const u=unlocks(d);return [...u.place.map(p=>p.n),...u.lv.map(l=>l.n),...u.tools.map(t=>t.n),...u.goods.map(t=>ITEMS[t].n)]};

@@ -14,7 +14,7 @@ const Snd=(()=>{
   P.run=(async()=>{const r=await fetch('vo/'+name+'.mp3');if(!r.ok)throw 0;P.u=new Uint8Array(size(p));const add=c=>{P.u.set(c.subarray(0,P.u.length-P.got),P.got);P.got+=c.length;wake()};
    if(!r.body?.getReader)return add(new Uint8Array(await r.arrayBuffer()));const rd=r.body.getReader();for(;;){while(P.bg&&busy>0)await new Promise(r=>setTimeout(r,150)); // التحميل الهادي يوقف إذا فيه صوت مطلوب الحين
     const{done,value}=await rd.read();if(done)return;add(value)}})().catch(()=>{delete packs[p];P.err=1;wake()}).finally(()=>{P.end=1;if(!P.bg)busy--});return P};
- const where=id=>{const k=id.indexOf('_');return self.VOICES?.[id.slice(0,k)]?.[id.slice(k+1)]};
+ const where=id=>{if(self.GIRL&&id.startsWith('you_')&&self.VOICES?.gal)id='gal'+id.slice(3);const k=id.indexOf('_');return self.VOICES?.[id.slice(0,k)]?.[id.slice(k+1)]};
  const ready=id=>{const a=where(id),P=a&&packs[a[0]];return !!P&&P.got>=a[1]+a[2]};
  const bytes=async([p,s,l])=>{const P=load(self.VP[p]);if(P.got<s+l)await new Promise((ok,no)=>P.w.push([s+l,ok,no]));return P.u.slice(s,s+l).buffer};
  const duck=v=>on.music&&mus.gain.setTargetAtTime(.2*v,ac.currentTime,.08);
