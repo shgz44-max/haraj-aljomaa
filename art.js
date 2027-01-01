@@ -32,12 +32,16 @@ const ART={
 
 /* ---------- الستايل: كاريكاتير نظيف ---------- */
 const cache={};
+/* كل صورة تنرسم SVG مرة، وبعدها تتحوّل صورة عادية جاهزة عشان الشاشة تفتح بدون لاق. bakes: كم باقي */
+let bakes=0,bn=0;const bl=[0,1,2,3].map(()=>Promise.resolve());
+const bakeNow=()=>Promise.all(bl);
+function bake(key,u,w,h){bakes++;const q0=self.BUSY?0:bn++%4;bl[q0]=bl[q0].then(()=>new Promise(ok=>{if(cache[key]!=u)return ok();const m=new Image,end=()=>ok();m.onerror=end;
+ m.onload=()=>{const q=Math.min(w>500?2:2.6,Math.max(1,(self.STK||1)*(self.devicePixelRatio||1)*(w<=100?1.5:1))),c=document.createElement('canvas');c.width=Math.round(w*q);c.height=Math.round(h*q);const x=c.getContext('2d');if(!x)return end();x.drawImage(m,0,0,c.width,c.height);
+  c.toBlob(b=>{if(!b||cache[key]!=u)return end();const v=URL.createObjectURL(b),n=new Image;n.onload=()=>{if(cache[key]==u){cache[key]=v;setTimeout(()=>URL.revokeObjectURL(u),4000)}end()};n.onerror=end;n.src=v},'image/webp',.93)};m.src=u})).then(()=>{bakes--;return new Promise(r=>setTimeout(r,self.BUSY?40:0))})}
 // res: دقة الصورة مقارنة بمقاسها
-function img(key,w,h,make,cls='',res=2){
- if(!cache[key])cache[key]=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${Math.round(w*res)}" height="${Math.round(h*res)}" preserveAspectRatio="xMidYMax slice">${make()}</svg>`],{type:'image/svg+xml'}));
- return `<img class="${cls}" src="${cache[key]}" width="${w}" height="${h}" alt="" decoding="sync" draggable="false">`}
-const itemIn=t=>SH+`<g>${ART[t]}</g>`;
-const pic=(t,c='')=>img('i-'+t,100,100,()=>itemIn(t),c);
+function img(key,w,h,make,cls='',res=2,st=''){
+ if(!cache[key]){const u=cache[key]=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${Math.round(w*res)}" height="${Math.round(h*res)}" preserveAspectRatio="xMidYMax slice">${make()}</svg>`],{type:'image/svg+xml'}));if(!self.NOBAKE)bake(key,u,w,h)}
+ return `<img class="${cls}" src="${cache[key]}" width="${w}" height="${h}" alt="" decoding="sync" draggable="false" ${st?`style="${st}"`:''}>`}
 const L=(d,w=2,c='#2b1a12',o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
 const W4='stroke="#2b1a12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';const W2='stroke="#2b1a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
 const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
@@ -183,8 +187,8 @@ function wallIn(type,c){const r=seed(type.length*97+parseInt(c.slice(1),16)%9973
  if(type=='mud'){for(let i=0;i<70;i++){const x=120+r()*770,y=r()*310;s+=L(`M${x} ${y}l${r()*16-8} ${r()*6}`,2,r()<.5?'#5b3518':'#f1cd92',.5)}s+=L('M210 0q22 60 6 96t24 80M770 30q-26 60 0 100t-14 90',2.6,'#4a2a14',.7)+[330,390,450,510,570,630,690].map(x=>P(`M${x} 34l17-24 17 24z`,'#4a2a14',W2)).join('')+L('M120 60h770',8,mixc(c,'#fff0c8',.5),.7)}
  if(type=='sadu'){const B=['#a3222a','#20140f','#e9dcc0','#c9731e'];for(let y=0,j=0;y<320;y+=38,j++){s+=P(`M120 ${y}h770v38H120z`,B[j%4],N);for(let x=120;x<890;x+=38)s+=j%2?P(`M${x} ${y+4}l19 30 19-30z`,B[(j+1)%4],N):P(`M${x+19} ${y+4}l14 15-14 15-14-15z`,B[(j+3)%4],N)+P(`M${x+19} ${y+13}l6 6-6 6-6-6z`,B[(j+2)%4],N)}s+=[...Array(10)].map((_,i)=>`<path d="M${120+i*77} 0h77v320h-77z" fill="url(#fl)" opacity=".8"/>`).join('')}
  s=`<g>${s}${P('M120-10q46 60 30 150t22 190H120zM880-10q-46 60-30 150t-22 190h52z','#1c0d05','opacity=".45"')}${stones(-60,140,type.length*31)}${stones(860,1060,type.length*57)}</g><path d="M0 0h1000v450H0z" fill="url(#vg)"/>`;return s}
-function counterIn(wood){const r=seed(77),c=wood?'#a8683a':'#a7a59f';let s=`<defs><linearGradient id="tp" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${mixc(c,'#fff4dc',.42)}"/><stop offset="1" stop-color="${mixc(c,'#2b1a12',.12)}"/></linearGradient><clipPath id="tc"><path d="M64 18H936L990 124H10z"/></clipPath></defs>`;
- let t=P('M0 118h1000v72H0z','#5a3219',N);for(let x=-20;x<1000;x+=74)t+=P(`M${x} 126h72l${(x-500)*.05} 64h-74z`,mixc('#7a4726','#2b1a12',r()*.35),W2);
+function counterIn(wood,pt){const r=seed(77),c=pt||(wood?'#a8683a':'#a7a59f');let s=`<defs><linearGradient id="tp" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${mixc(c,'#fff4dc',.42)}"/><stop offset="1" stop-color="${mixc(c,'#2b1a12',.12)}"/></linearGradient><clipPath id="tc"><path d="M64 18H936L990 124H10z"/></clipPath></defs>`;
+ let t=P('M0 118h1000v72H0z','#5a3219',N);for(let x=-20;x<1000;x+=74)t+=P(`M${x} 126h72l${(x-500)*.05} 64h-74z`,mixc(pt||'#7a4726','#2b1a12',(pt?.2:0)+r()*(pt?.06:.35)),W2);
  t+=P('M56 0H944L952 22H48z','#d9bd92',W2)+P('M64 18H936L990 124H10z','url(#tp)',W2);
  t+='<g clip-path="url(#tc)">';for(let i=0;i<80;i++){const x=r()*1000,y=22+r()*98,w=60+r()*170;t+=L(`M${x} ${y}q${w/2} ${r()*14-7} ${w} ${r()*8-4}`,1.4,r()<.5?'#fff':'#3a281c',.24)}if(wood)t+=L('M52 44H948M38 74H962M20 100H980',2.4,'#4a2814',.75);t+='</g>';
  t+=P('M10 124H990V142Q500 150 10 142z',mixc(c,'#2b1a12',.35),W2)+L('M16 129H984',2.5,'#fff',.4);return s+`<g>${t}</g>`}

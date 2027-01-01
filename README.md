@@ -19,3 +19,9 @@
 - لو تغيّر النص: احذف ملف الجملة من `voices-src/` وشغّل `node tools/script.js` ثم `python3 tools/fasih_make.py raw lines` و `python3 tools/fasih_pack.py raw` (الأصوات من FasihTTS، ويولّد اللي مو موجود في `raw` بس. الأرقام: `numbers` بدل `lines`).
 - صوت كل شخصية محدد في `tools/fasih-map.json` (القديم من ElevenLabs في `tools/voice-map.json`).
 - كلمة تنطق غلط: اكتب جملتها بالحركات في `tools/tashkeel.json` (المعروض في اللعبة ما يتغيّر) وولّدها من جديد. و`tools/pitch.py` يقيس طبقة الصوت.
+
+## الجديد: درب الجمعات والأغراض
+- `road.js`: درب الـ100 جمعة، الرتب (`TIT`)، متى تنفتح كل بضاعة (`BATCH`)، مكافأة النجوم، ورسومات العدة.
+- `odd.js`: الأغراض الغريبة حقت الزقاق المظلل وحراج الليل. أصواتها: `python3 tools/odd_voice.py <مجلد الخام>`.
+- `real.js`: خامات الأغراض (معدن، خشب، زجاج، خدوش، ظل).
+- `data.js`: كل أداة ومستوى بسطة عنده `u`، يعني الجمعة اللي تفتحه.

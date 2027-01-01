@@ -27,13 +27,13 @@ const HP=[
 ];
 /* v: 1 كومتين على جنب ، 2 جدار خردة ، 3 كومة ملوّنة. h ارتفاعها. الظلال والنور فوق الكل يخلّيها لوحة وحدة */
 // side: 1 كومة عالية من اليسار وتنزل لليمين ، -1 العكس
-function heapIn(v,sd,W=1000,H=300,side=0){if(side<0)return `<g transform="translate(${W} 0) scale(-1 1)">${heapIn(v,sd,W,H,1)}</g>`;const r=seed(Math.abs(sd*97+v*13+5)),top=x=>{const u=x/W;if(side)return Math.min(1,Math.pow(Math.max(0,1-u),1.7)*.95+.05*Math.sin(u*23+sd)+.03)*Math.min(1,(1.02-u)*6);const a=Math.abs(u-.5)*2;
+function heapIn(v,sd,W=1000,H=300,side=0,dk=0){if(side<0)return `<g transform="translate(${W} 0) scale(-1 1)">${heapIn(v,sd,W,H,1)}</g>`;const r=seed(Math.abs(sd*97+v*13+5)),top=x=>{const u=x/W;if(side)return Math.min(1,Math.pow(Math.max(0,1-u),1.7)*.95+.05*Math.sin(u*23+sd)+.03)*Math.min(1,(1.02-u)*6);const a=Math.abs(u-.5)*2;
   return v==2?.86+.1*Math.sin(u*19+sd)+.05*Math.sin(u*41):(.3+.62*Math.pow(Math.sin(Math.min(1,Math.max(0,1.18-a)*1.12)*1.57),.8)*(1-.28*Math.exp(-((a/.2)**2)))+.07*Math.sin(u*27+sd))*Math.min(1,(1.03-a)*4.2)};
  const L=[],st=v==3?[.5,.5]:[.46,.42];for(let y=0;y<1;y+=.075)for(let x=-10;x<W+10;x+=40){const X=x+r()*36,t=top(X);if(y>t-.06)continue;L.push([X,side?H-38-y*(H-70)+r()*10:H-14-y*(H-20)-r()*12,y/Math.max(.1,t)])}
  L.sort((a,b)=>a[1]-b[1]);const C3=['#a8433a','#3f7f92','#c79a3a','#5f8a5a','#8a5a86','#c0703a'];
  // ظل الأرض وجسم داكن يسد الفراغات
  const F=side?H-24:H,q=side?H-70:H-16;let bd=`M0 ${F}`;for(let x=0;x<=W;x+=20)bd+=`L${x} ${(F-Math.max(0,top(x)-.05)*q).toFixed(0)}`;bd+=`L${W} ${F}z`;
  let g=(side?`<ellipse cx="${W*.3}" cy="${H-16}" rx="${W*.6}" ry="15" fill="#1a0a08" opacity=".38"/>`:'')+`<path d="${bd}" fill="#2e1c18"/>`;
- for(const [x,y,d] of L){const c=v==3&&r()<.5?C3[r()*6|0]:HC[r()*HC.length|0],k=st[0]+r()*st[1],a=(r()*150-75)|0,p=HP[r()*HP.length|0](mixc(c,'#3a201a',.3*(1-d)));
+ for(const [x,y,d] of L){const c=v==3&&r()<.5?C3[r()*6|0]:HC[r()*HC.length|0],k=st[0]+r()*st[1],a=(r()*150-75)|0,p=HP[r()*HP.length|0](mixc(mixc(c,'#3a201a',.3*(1-d)),'#140806',dk));
   g+=`<g transform="translate(${x|0} ${y|0}) rotate(${a}) scale(${k.toFixed(2)})">${d<.7?`<ellipse cx="4" cy="12" rx="50" ry="36" fill="#1a0a08" opacity=".34"/>`:''}${p}</g>`}
  return `<defs><linearGradient id="hs" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".42"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#1a0805" stop-opacity="0"/><stop offset="1" stop-color="#1a0805" stop-opacity=".55"/></linearGradient></defs>`+g+`<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".2"/><stop offset="1" stop-color="#2a1018" stop-opacity=".45"/></linearGradient></defs><path d="${bd}" fill="url(#hg)"/>`}
