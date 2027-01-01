@@ -33,9 +33,9 @@ const mini=(sd,x,y,w,h,k=.42,side=0)=>self.JPILE?`<!--k--><g transform="translat
 // كومة على كل طرف من الطاولة، وكومة على الأرض جنبها
 const sides=(id,x,y,w,h,gx,gw,gh)=>mini(id,-x,y,w,h,.3,1)+mini(id+'r',x-w,y,w,h,.3,-1)+(gx?mini(id+'g',-gx,6,gw,gh,.34,-1)+mini(id+'h',gx-gw,6,gw,gh,.34,1):'');
 const pile=(sd,A)=>{if(self.JPILE)return '';const o=(sd.length*5+sd.charCodeAt(0)*3+sd.charCodeAt(1))%JK.length;return A.map(([x,y,k],i)=>junk(JK[(o+i*5)%JK.length],x,y,k)).join('')};
-// يوم الغبار: البضاعة مغطّاة
-const lump=(x,y,k)=>P(`M${x-50*k} ${y}Q${x-46*k} ${y-60*k} ${x-10*k} ${y-66*k}Q${x+20*k} ${y-86*k} ${x+40*k} ${y-50*k}Q${x+52*k} ${y-20*k} ${x+52*k} ${y}z`,'#c9b48c',OT)+L(`M${x-20*k} ${y-50*k}Q${x-26*k} ${y-20*k} ${x-22*k} ${y-4*k}M${x+20*k} ${y-54*k}Q${x+28*k} ${y-24*k} ${x+24*k} ${y-4*k}`,1.6,'#8a744e');
-const lumpIn=()=>lump(50,90,.9);
+// هبّة غبار تمشي ورا المحلات
+const dustIn=()=>{const r=seed(41);let o='<defs><radialGradient id="du"><stop offset="0" stop-color="#c98f45" stop-opacity=".62"/><stop offset=".6" stop-color="#c98f45" stop-opacity=".28"/><stop offset="1" stop-color="#c98f45" stop-opacity="0"/></radialGradient></defs>';for(let i=0;i<13;i++){const x=50+i*30,w=46+r()*44;o+=`<ellipse cx="${x|0}" cy="${(96-Math.sin(i/12*3.14)*34+r()*16)|0}" rx="${w|0}" ry="${(w*.52)|0}" fill="url(#du)"/>`}
+ return o+[[40,112,150],[150,58,170],[230,124,140]].map(([x,y,w])=>`<path d="M${x} ${y}q${w*.5}-16 ${w} 0t${w*.28}-12" fill="none" stroke="#8a5a26" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>`).join('')};
 // وين تنحط البضاعة على كل بسطة: [x,y,الحجم] بنفس مقاس الرسمة. ونقطة الأصل
 const row=(y,k,...X)=>X.map(x=>[x,y,k]);
 const SPOT={kiosk:[125,252,[...row(-60,.46,-66,66),...row(-127,.36,-61,61)]],mat:[175,206,[[-116,14,.48],[116,14,.48],[-66,22,.46],[66,22,.46],[0,26,.42]]],
