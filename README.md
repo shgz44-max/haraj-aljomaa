@@ -16,5 +16,5 @@
 
 ## الأصوات
 - كل جملة ملف في `voices-src/`، واللعبة تستخدم ملف مجمّع لكل شخصية في `voices/` مع فهرس `voices.js`.
-- لو تغيّر النص: احذف ملف الجملة من `voices-src/` وشغّل `node tools/script.js` ثم `python3 tools/make_voices.py` (يولّد الناقص بس ويجمع الكل).
-- صوت كل شخصية محدد في `tools/voice-map.json`.
+- لو تغيّر النص: احذف ملف الجملة من `voices-src/` وشغّل `node tools/script.js` ثم `python3 tools/fasih_make.py raw lines` و `python3 tools/fasih_pack.py raw` (الأصوات من FasihTTS، ويولّد اللي مو موجود في `raw` بس. الأرقام: `numbers` بدل `lines`).
+- صوت كل شخصية محدد في `tools/fasih-map.json` (القديم من ElevenLabs في `tools/voice-map.json`).
