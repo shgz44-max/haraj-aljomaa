@@ -53,7 +53,7 @@ const warm=(id,g=[],bg)=>{if(self.VOICES?.[id])return Promise.all([...g.map(t=>`
 function pre(){pre=()=>{};const el=$('load');if(!el)return;let end=0,shut=0,art=0;[0,1,2].reduce((p,z)=>p.then(()=>!z||isOpen(z)?new Promise(r=>setTimeout(r,30)).then(()=>prep(z)):0),Promise.resolve()).then(()=>{art=1;self.BUSY=1});
  const first=['greet','you','you_n',...SELLERS.map(s=>s.id)],Q=[...first,...(self.VP||[]).filter(p=>!first.includes(p))];if(navigator.connection?.saveData)Q.length=3;
  const go=()=>{if(shut)return;shut=1;clearInterval(t);el.classList.add('bye');setTimeout(()=>el.remove(),RM.matches?0:450)},t0=Date.now();
- const t=setInterval(()=>{const k=end&&art?1:Math.min(.99,(end?1:Snd.prog())*.7+(art?.3:.3/(1+bakes/12)));$('lbar').style.width=k*100+'%';$('lpc').textContent=Math.floor(k*100)+'%';if(end&&art)return go();if(art&&Date.now()-t0>7000&&(Snd.ready('you_intro')&&Snd.ready('saad_greet_1')||Date.now()-t0>15000))$('lgo').hidden=false},120);
+ const t=setInterval(()=>{const k=end&&art?1:Math.min(.99,(end?1:Snd.prog())*.7+(art?.3:.3/(1+bakes/12)));$('lbar').style.width=k*100+'%';$('lpc').textContent=Math.floor(k*100)+'%';if(end&&art)return go();if(Date.now()-t0>15000||art&&Date.now()-t0>7000&&Snd.ready('you_intro')&&Snd.ready('saad_greet_1'))$('lgo').hidden=false},120);
  $('lgo').onclick=e=>{e.stopPropagation();Snd.init();go()};
  Promise.all([1,2,3,4].map(async()=>{while(Q.length)await Snd.load(Q.shift(),1).run})).then(()=>{end=1})}
 // السعر بصوت الشخصية: قطع مسجلة تتركّب، مثل «ميتين» «وخمسة وثلاثين» «ريال»
