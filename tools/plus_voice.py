@@ -13,7 +13,7 @@ SAY=json.loads(pathlib.Path('tools/tashkeel.json').read_text(encoding='utf8'))
 J=[job(w,f'{w}_{k}',SAY.get(f'{w}_{k}',s),M.get(k,'')) for w in L for k,s in L[w].items()]
 print(len(J),sum(len(j['text'])for j in J),'حرف',{w:len(x)for w,x in L.items()})
 if sys.argv[2:]!=['pack']:
-    with ThreadPoolExecutor(14) as p:
+    with ThreadPoolExecutor(int(__import__('os').environ.get('JOBS',14))) as p:
         for r in p.map(lambda b:one(b,out),J):
             if r and r[1]!='ok':print(*r,flush=True)
     sys.exit()

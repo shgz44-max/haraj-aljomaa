@@ -1,4 +1,4 @@
-// أغراض غريبة، ما تنلقى إلا في الزقاق المظلل وحراج الليل. المعرّف، الاسم، السعر، كهربائي؟، البائع، سر الندرة، كلام البائع، الرسم
+// أغراض غريبة، ما تنلقى إلا في الزقاق المظلل وسوق الليل. المعرّف، الاسم، السعر، كهربائي؟، البائع، سر الندرة، كلام البائع، الرسم
 {const m='#c9ced1',dm='#8f989b',w='#a8602f',dw='#7d4320',g='#e8b13a',dg='#b97a1a',r='#c9252d',b='#2f5f8a',k='#30302f',cr='#f3e6c8',gl='#a9d3d8',gr='#4f9a5e',pu='#7a4f9a';
 const l=(d,c='#2b1a12',s=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round"/>`,el=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="#2b1a12" stroke-width="3.5"/>`;
 const ODD=[

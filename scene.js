@@ -1,11 +1,15 @@
 // الأسواق الثلاثة من برا. كل رسمة هنا SVG بالكود
 const OL='stroke="#33211a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"',OT='stroke="#33211a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
-/* أماكن الحراج. rep: السمعة اللي تفتحه ، L: مين فيه وكيف جالس (x و w بالمية، y مكان القاعدة)
+/* أماكن السوق. rep: السمعة اللي تفتحه ، L: مين فيه وكيف جالس (x و w بالمية، y مكان القاعدة)
    g: كم غرض عند كل بايع ، t: kiosk كشك ، cart عربة ، tent بيت شعر ، cont حاوية ، truck ونيت ، mat بسطة أرض */
 const PLACES=[
  {n:'الساحة',rep:0,rare:.07,g:5,L:[{id:'saad',t:'kiosk',x:20.5,w:21.5,y:236},{id:'majid',t:'kiosk',x:43,w:21.5,y:236},{id:'jaber',t:'kiosk',x:65.5,w:21.5,y:236},{id:'umw',t:'mat',pose:'sit',x:3,w:28,y:385},{id:'saleh',t:'mat',pose:'lean',x:69,w:28,y:385}]},
- {n:'الزقاق المظلل',rep:8,u:3,rare:.17,g:9,L:[{id:'saad',t:'cart',x:21.5,w:19.5,y:240},{id:'saleh',t:'tent',x:40.5,w:19.5,y:246},{id:'majid',t:'cont',x:59.5,w:20,y:240},{id:'umw',t:'tent',x:1.5,w:26,y:388},{id:'jaber',t:'truck',x:66,w:33,y:388,flip:1}]},
- {n:'حراج الليل',rep:35,u:8,rare:.11,night:1,g:12,L:[{id:'saad',t:'truck',x:3,w:31,y:236},{id:'majid',t:'cont',x:39,w:22,y:236},{id:'jaber',t:'truck',x:66,w:31,y:236,flip:1},{id:'umw',t:'cart',x:5,w:22.5,y:388},{id:'saleh',t:'tent',x:72,w:23.5,y:388}]}
+ // زقاق: صف يمين وصف يسار، وبالوسط تمثال شيخ السوق
+ {n:'الزقاق المظلل',rep:8,u:3,rare:.17,g:9,L:[
+  {id:'saad',bay:[318,402],x:32,w:8,t:88,b:262,y:226,sy:112,fy:247,k:.172,px:58},{id:'majid',x:60,w:8,r:1,bay:[318,402],t:88,b:262,y:226,sy:112,fy:247,k:.175,px:60},
+  {id:'saleh',x:18,w:12,bay:[178,304],t:58,b:308,y:276,sy:96,fy:290,k:.235,px:52},{id:'jaber',x:70,w:12,r:1,bay:[178,304],t:58,b:308,y:280,sy:96,fy:300,k:.25,px:58},
+  {id:'umw',x:0,w:16,bay:[2,162],t:22,b:372,y:290,sy:93,fy:366,k:.3,px:60}]},
+ {n:'سوق الليل',rep:35,u:8,rare:.11,night:1,g:12,L:[{id:'saad',t:'truck',x:3,w:31,y:236},{id:'majid',t:'cont',x:39,w:22,y:236},{id:'jaber',t:'truck',x:66,w:31,y:236,flip:1},{id:'umw',t:'cart',x:5,w:22.5,y:388},{id:'saleh',t:'tent',x:72,w:23.5,y:388}]}
 ];
 // لوحة كل بايع
 const SIGN={saad:'أجهزة زمان',majid:'جوالات وألعاب',jaber:'عدد وقطع',umw:'أغراض البيت',saleh:'تحف وغرايب'};
@@ -84,8 +88,13 @@ function placeIn(z,s){const nt=s==2,wn=nt?'#ffcf66':'#6b3f22',K=c=>nt?mixc(c,'#3
  if(nt)t+='<path d="M842 62a26 26 0 1 0 23 40 22 22 0 0 1-23-40z" fill="#fff3c9"/>'+Array.from({length:30},(_,i)=>`<circle cx="${i*173%1000}" cy="${i*67%130+6}" r="${i%3?1.3:2.1}" fill="#fff" opacity=".8"/>`).join('');
  else t+=`<circle cx="${s?160:880}" cy="${s?120:70}" r="32" fill="${s?'#ffb454':'#ffe27a'}"/><path d="M90 70q16-22 42-12 20-20 44 2 26-4 26 16H84q-6-2 6-6zM560 60q14-18 36-8 20-14 36 4 20-2 18 12H554q-4-4 6-8z" fill="#fff" opacity=".85"/>`;
  const ground=()=>'<path d="M0 206h1000v244H0z" fill="url(#fl)"/>'+Array.from({length:26},()=>L(`M${rr()*980|0} ${(236+rr()*200)|0}q9-4 18 0`,2,K('#c9974f'),.55)).join('');
- if(z==1){t+=hs(330,84,340,'#f0cd98',240)+palm(500,200,.85)+ground()+`<path d="M180 450L452 206H548L820 450z" fill="${K('#f6d6a0')}"/>`;
-  for(const d of[0,1]){const X=v=>d?1000-v:v;t+=P(`M${X(-10)} 20L${X(330)} 92V226L${X(-10)} 316z`,K('#dca066'),OL)+[[24,150,104,134,64,108,322,298],[150,146,214,138,184,116,284,262],[256,140,300,136,280,120,250,238]].map(([a,b,c,e,m,n,g,h])=>P(`M${X(a)} ${g-14}V${b}Q${X(m)} ${n} ${X(c)} ${e}V${h-12}z`,nt?'#e0a850':'#7a4a2a',OL)).join('')+L(`M${X(4)} 44L${X(322)} 106`,4,'#fff6dc',nt?.12:.35)}
+ if(z==1){ // ممر يضيق لين القوس اللي بآخره
+  t+=hs(400,96,200,'#f0cd98',216)+palm(500,150,.5)+ground()+P('M436 212V128Q436 96 500 92 564 96 564 128V212H540V140Q540 118 500 116 460 118 460 140V212z',K('#c98a52'),OL)+`<path d="M460 212V140Q460 118 500 116 540 118 540 140V212z" fill="${nt?'#5a3f6e':'#fbe6b4'}"/><path d="M150 450L462 210H538L850 450z" fill="${K('#eccb8f')}" stroke="#33211a" stroke-width="2"/>`;
+  for(let i=0;i<7;i++){const u=(i/7)**1.7,y=214+u*236,h=38+u*312;t+=L(`M${500-h} ${y}H${500+h}`,1.5+u*2,K('#c3965a'),.8);if(i<6){const u2=((i+1)/7)**1.7,y2=214+u2*236,h2=38+u2*312;for(const v of i%2?[-.66,-.2,.25,.7]:[-.4,.02,.46])t+=L(`M${500+h*v} ${y}L${500+h2*v} ${y2}`,1.3+u*1.6,K('#c3965a'),.7)}}
+  for(const d of[0,1]){const X=v=>d?1000-v:v,top=x=>8+x*.23,bot=x=>352-x*.31,w=K(d?'#d69a62':'#dca066');t+=P(`M${X(-10)} ${top(-10)}L${X(440)} ${top(440)}V${bot(440)}L${X(-10)} ${bot(-10)}z`,w,OL);
+   for(let i=0;i<7;i++){const x=i*64+14,k=1-x/620,y=top(x);t+=P(`M${X(x)} ${y-9*k}H${X(x+30*k)}V${y+10*k}H${X(x)}z`,w,OT)}
+   t+=(d?[[20,92]]:[]).map(([x,m],i)=>{const b0=bot(x)-4,b1=bot(x+m)-4,h=(b0-top(x))*.5;return P(`M${X(x)} ${b0}V${b0-h*.72}Q${X(x+m/2)} ${b0-h*1.25} ${X(x+m)} ${b1-h*.66}V${b1}z`,nt?'#e0a850':'#6b3f25',OL)}).join('');
+   t+=[[170,.9],[311,.66],[418,.5]].map(([x,k])=>{const y=top(x)+52*k;return L(`M${X(x)} ${y-20*k}V${y}`,2.5*k)+`<circle cx="${X(x)}" cy="${y+12*k}" r="${24*k}" fill="#ffd86b" opacity="${nt?.3:.16}"/>`+P(`M${X(x-7*k)} ${y}H${X(x+7*k)}L${X(x+9*k)} ${y+18*k}H${X(x-9*k)}z`,'#ffcf5a',OT)+P(`M${X(x-10*k)} ${y}L${X(x)} ${y-9*k}L${X(x+10*k)} ${y}z`,'#7a4a2a',OT)}).join('')}
   t+=[['#c23a4b',0,0],['#2b7fa8',78,1],['#f2b632',138,2],['#2f7a68',186,3]].reverse().map(([c,a,i])=>P(`M${a*1.75} ${6+i*20}Q500 ${74+i*9} ${1000-a*1.75} ${6+i*20}L${1000-a*1.9-14} ${30+i*17}Q500 ${106+i*4} ${a*1.9+14} ${30+i*17}z`,K(c),OL)).join('')}
  else t+=palm(z?390:20,206,.85)+hs(-10,104,190,'#e8b878',214)+hs(206,130,154,'#dca565',214)+palm(z?625:400,202,.95)+hs(398,98,128,'#e8b878',214)+hs(560,124,180,'#dca565',214)+hs(776,102,240,'#e8b878',214)+palm(948,204,.95)+ground()+L('M0 276H1000',3,K('#d3a057'),.7);
  // حبال الزينة بالنهار، ولمبات بالليل
@@ -101,3 +110,34 @@ const carIn=()=>`<g transform="translate(165 150)">${shade(158)}${P('M-150-52V-7
 
 // طاولة العرض الدوّارة اللي ينحط عليها الغرض وهو قدامك
 const plnIn=c=>`<defs><radialGradient id="pg"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".75"/><stop offset=".55" stop-color="#ffcf70" stop-opacity=".28"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient><linearGradient id="pw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d331a"/><stop offset=".35" stop-color="#c98a4a"/><stop offset=".6" stop-color="#9a5f30"/><stop offset="1" stop-color="#4a2814"/></linearGradient><radialGradient id="pc" cx=".42" cy=".35"><stop offset="0" stop-color="${mixc(c,'#ffffff',.28)}"/><stop offset="1" stop-color="${mixc(c,'#1a0805',.3)}"/></radialGradient></defs><ellipse cx="120" cy="62" rx="120" ry="62" fill="url(#pg)"/><ellipse cx="120" cy="130" rx="112" ry="18" fill="#1a0805" opacity=".45"/><path d="M14 92v24q0 26 106 26t106-26V92z" fill="url(#pw)" stroke="#2b1a12" stroke-width="3"/><path d="M16 106q0 25 104 25t104-25" fill="none" stroke="#f0c04a" stroke-width="3"/><ellipse cx="120" cy="92" rx="106" ry="26" fill="#a86a38" stroke="#2b1a12" stroke-width="3"/><ellipse cx="120" cy="91" rx="92" ry="21" fill="url(#pc)" stroke="#2b1a12" stroke-width="2"/><ellipse cx="120" cy="91" rx="80" ry="17" fill="none" stroke="#fdf3dd" stroke-width="2" stroke-dasharray="7 5" opacity=".75"/>`;
+
+// تمثال شيخ السوق، بوسط الزقاق
+const SHK={skin:'#b98a45',shape:'wide',nose:'hook',head:'ghutra',headc:'#d2a75c',beard:'#9a6f33',brow:'#7d5826',cloth:'#a97b3b',vest:'#8a6029',lid:.3,old:1,blen:22};
+const statIn=()=>`<g transform="translate(80 262)">${shade(72)}${P('M-62 0V-16H62V0z','#a89a88',OL)+P('M-52-16V-28H52V-16z','#c2b5a2',OL)+P('M-44-28V-86H44V-28z','#b5a794',OL)+P('M28-86H44V-28H28z','#2a1410" opacity=".18',N)+P('M-52-86V-98H52V-86z','#c9bda9',OL)}<ellipse cx="0" cy="-98" rx="34" ry="5" fill="#2a1410" opacity=".35"/>${body(SHK,0,-98,.255)}${L('M39-98V-208',5,'#7d5826')+C(39,-211,6,'#d2a75c',OL)}</g>`;
+
+/* ---------- محلات الزقاق: واجهة داخل الجدار ومايلة معه ---------- */
+const wT=x=>8+x*.23,wB=x=>352-x*.31;
+function bayIn(q,s){const [a,b]=q.bay,w=b-a,c=TINT[s.id],F=(u,v)=>{const x=a+w*u;return [x-a,wT(x)+(wB(x)-wT(x))*v-q.t]},M=(...p)=>'M'+p.map(([u,v])=>F(u,v).map(n=>n.toFixed(1)).join(' ')).join('L')+'z',n=Math.max(4,w/18|0),W=w/100;
+ const sh=v=>P(M([.1,v],[.9,v],[.9,v+.022],[.1,v+.022]),'#a8703c',OT),G=s.goods,it=(i,u,v,k)=>{const [x,y]=F(u,v),h=(wB(a+w*u)-wT(a+w*u))/300;return gd(G[i%G.length],x,y,k*h)};
+ let t=P(M([.03,.33],[.97,.33],[.97,1],[.03,1]),mixc(c,'#3a2418',.55),OL)+P(M([.09,.36],[.91,.36],[.91,.985],[.09,.985]),mixc(c,'#150b08',.72),OT)+`<path d="${M([.09,.36],[.91,.36],[.91,.5],[.09,.5])}" fill="#000" opacity=".35"/>`;
+ t+=sh(.64)+sh(.8)+[.2,.42,.64,.82].map((u,i)=>it(i,u,.64,.36)).join('')+[.17,.36,.66,.84].map((u,i)=>it(i+4,u,.8,.38)).join('');
+ // مظلة قماش مخططة نازلة على الزقاق
+ for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n;t+=P(M([u,.335],[v,.335],[v*1.0,.47],[u,.47]),i%2?'#fdf3dd':c,OT);const [x,y]=F(u,.47),[x2,y2]=F(v,.47);t+=P(`M${x} ${y}L${x2} ${y2}Q${(x+x2)/2+1} ${(y+y2)/2+13*W+5} ${x} ${y}z`,i%2?'#fdf3dd':c,OT)}
+ t+=L(`M${F(0,.335).join(' ')}L${F(1,.335).join(' ')}`,4,'#6b3f22');
+ // بضاعة على الأرض قدام الباب
+ t+=[[.1,1.01,.5],[.3,1.025,.42],[.88,1.02,.46]].map(([u,v,k],i)=>it(i+8,u,v,k)).join('');
+ return q.r?`<g transform="translate(${w} 0) scale(-1 1)">${t}</g>`:t}
+// وضعيات البايعين، كلهم يطالعون فيك: [العرض، الطول، وين الأرض]، والرسمة
+const cut=(y,g,id)=>`<clipPath id="ct${id}"><path d="M-400-200H640V${y}H-400z"/></clipPath><g clip-path="url(#ct${id})">${g}</g>`;
+const lower=(l,x,y)=>{const c=mixc(l.cloth,'#2b1a12',.06),d=mixc(c,'#2b1a12',.38),k=l.fem?'#3a2430':'#4b2c1c';return `<g transform="translate(${x} ${y})">${P('M36 128l-8 20q-2 12 20 12t24-8v-24zM136 128l8 20q2 12-20 12t-24-8v-24z',k,W4)+P('M-4 0Q-26 8-24 34L2 132Q86 146 170 132L196 34Q198 8 176 0z',c,W4)+L('M30 44Q40 92 34 130M142 44Q132 92 138 130M86 52V134',3,d)+P('M-4 0Q-26 8-24 34 86 62 196 34 198 8 176 0z',mixc(c,'#ffffff',.1),W4)}</g>`};
+const POSE={
+ // قاعدة على كرسي برا المحل
+ umw:[[300,520,150,505],l=>`<ellipse cx="150" cy="504" rx="130" ry="14" fill="#1a0a08" opacity=".4"/>${P('M50 190H68V500H50zM232 190h18V500H232zM50 196H250V226H50zM50 262H250V288H50z','#a8602f',W4)}<g transform="translate(30 -30)">${cut(400,figIn(l),'u')}${P('M10 388H230V414H10z','#8a4a24',W4)}${lower(l,34,366)}${hand(70,378,l.skin,-1)+hand(170,378,l.skin,1)}</g>${P('M44 384h20v118H44zM236 384h20v118h-20z','#8a4a24',W4)}`],
+ // متربع على دكّة خشب
+ saleh:[[420,540,210,530],l=>`<ellipse cx="210" cy="528" rx="190" ry="12" fill="#1a0a08" opacity=".4"/>${P('M36 430h26v98H36zM358 430h26v98h-26zM196 430h26v92h-26z','#7d4320',W4)+P('M18 408H402V440H18z','#b5733a',W4)+P('M22 396H398V412H22z','#a3222a',W4)+L('M30 404l12-5 12 5 12-5 12 5 12-5 12 5 12-5M290 404l12-5 12 5 12-5 12 5 12-5 12 5 12-5',3,'#f0c04a')}<g transform="translate(90 -36)">${figIn(l,'sit')}</g>`],
+ // مسند ظهره على الباب
+ saad:[[340,640,170,628],l=>`<ellipse cx="176" cy="626" rx="110" ry="11" fill="#1a0a08" opacity=".4"/><g transform="rotate(-8 170 620) translate(56 4)">${figIn(l)}</g>`],
+ // متكي بكوعه على طاولته
+ jaber:[[400,560,200,548],l=>{const s=mixc(l.cloth,'#2b1a12',.06);return `<ellipse cx="200" cy="546" rx="190" ry="12" fill="#1a0a08" opacity=".4"/><g transform="rotate(5 200 400) translate(80 -6)">${cut(430,figIn({...l,pc:0}),'j')}</g>${P('M30 400H370V546H30z','#8a4f2a',W4)+L('M30 444H370M30 492H370M116 402V546M284 402V546',4,'#5f3318')+P('M14 376H386V404H14z','#c98a4a',W4)}${limb('M128 250Q84 330 92 368L190 372',34,s)+limb('M276 258Q318 330 304 370L208 356',34,s)+hand(196,352,l.skin,1)+hand(206,336,l.skin,-1)}`}],
+ // متكي على الجهة الثانية ورجله قدام
+ majid:[[340,640,170,628],l=>`<ellipse cx="164" cy="626" rx="110" ry="11" fill="#1a0a08" opacity=".4"/><g transform="rotate(8 170 620) translate(50 4)">${figIn(l)}</g>`]};

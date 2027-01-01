@@ -1,11 +1,11 @@
 /* ---------- درب الجمعات، والرتب، ووش ينفتح كل جمعة ---------- */
-const ROAD=100,CHAP=['حارة البداية','درب القوافل','سوق الطيبين','حي النخيل','ليالي الحراج','درب الذهب','حارة التجار','سوق الندرة','طريق الشيوخ','قمة الحراج'];
-// الرتب: كل رتبة ثلاث درجات، وآخرها شيخ الحراج. زِد كلمة = رتبة جديدة
+const ROAD=100,CHAP=['حارة البداية','درب القوافل','سوق الطيبين','حي النخيل','ليالي السوق','درب الذهب','حارة التجار','سوق الندرة','طريق الشيوخ','قمة السوق'];
+// الرتب: كل رتبة ثلاث درجات، وآخرها شيخ السوق. زِد كلمة = رتبة جديدة
 const TIT=['متفرّج','صبي بسطة','بيّاع','سمسار','دلّال','تاجر','معلّم','خبير','وكيل','شهبندر'],TCL=['#8d99a3','#a8602f','#4f9a5e','#2b7fa8','#7a4f9a','#c9252d','#2f7a68','#c98a22','#30363d','#8f2f4a'];
 const GRADE=[],xpAt=k=>40*k*k;
 // رتب البنت بصيغتها
 const TITF=['متفرّجة','بنت البسطة','بيّاعة','سمسارة','دلّالة','تاجرة','معلّمة','خبيرة','وكيلة','شهبندرة'];
-const grades=f=>{GRADE.length=0;(f?TITF:TIT).forEach(t=>GRADE.push(t,t+(f?' أولى':' أول'),t+(f?' ممتازة':' ممتاز')));GRADE.push(f?'شيخة الحراج':'شيخ الحراج')};grades();
+const grades=f=>{GRADE.length=0;(f?TITF:TIT).forEach(t=>GRADE.push(t,t+(f?' أولى':' أول'),t+(f?' ممتازة':' ممتاز')));GRADE.push(f?'شيخة السوق':'شيخ السوق')};grades();
 const gradeOf=x=>{let k=0;while(k<GRADE.length-1&&x>=xpAt(k+1))k++;return k};
 const badge=k=>{const top=k==GRADE.length-1,c=top?'#e8b13a':TCL[k/3|0],n=k%3+1;return `<svg viewBox="0 0 40 46" class="bdg" aria-hidden="true"><path d="M20 2L37 8V24Q37 37 20 44 3 37 3 24V8z" fill="${c}" stroke="#2b1a12" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 2L37 8V24Q37 37 20 44z" fill="#000" opacity=".18"/><path d="M20 5.5L34 10.400V24Q34 34.500 20 40.600 6 34.500 6 24V10.400z" fill="none" stroke="#ffe7ae" stroke-width="1.3" opacity=".8"/>${top?'<path d="M9 29L8 15l7 5 5-9 5 9 7-5-1 14z" fill="#fff3c8" stroke="#2b1a12" stroke-width="1.6" stroke-linejoin="round"/>':Array.from({length:n},(_,i)=>`<path d="M10 ${25+i*6-n*3+2}l10-6 10 6v4.500l-10-6-10 6z" fill="#ffe7ae" stroke="#2b1a12" stroke-width="1.100" stroke-linejoin="round"/>`).join('')}</svg>`};
 // متى تنفتح البضاعة: عند كل بايع 9 أغراض من البداية و2 غريبة، والباقي دفعات من الأرخص للأغلى
@@ -28,6 +28,7 @@ const roadIn=c=>{const z=[0,1,0,1,2,0,1,2,0,2][c],s=[0,0,1,1,2,1,2,2,0,2][c],p=A
 /* ---------- أدوات الدكان. رسوماتها هنا وفايدتها في game.js ---------- */
 Object.assign(ART,Object.fromEntries(Object.entries({
  lens:P('M60 60L88 88','none','stroke="#2b1a12" stroke-width="14" stroke-linecap="round"')+P('M60 60L88 88','none','stroke="#a8602f" stroke-width="9" stroke-linecap="round"')+C(42,42,31,'#c9ced1')+C(42,42,24,'#a9d3d8'),
+ bat:`<g transform="rotate(42 50 50)">`+P('M41 8q9-9 18 0 4 30-3 52H44Q37 38 41 8z','#c98a4b')+P('M45 60h10l-1 30h-8z','#30302f')+P('M45 67l10 4M45 75l10 4M46 83l8 4','none','stroke="#8a8a88" stroke-width="2.5"')+R(42,89,16,7,'#7d4320',3)+P('M46 12q-2 22 2 40','none','stroke="#f0c48a" stroke-width="3.5"')+'</g>',
  guide:P('M18 12H74q8 0 8 8V90H26q-8 0-8-8z','#8c3a35')+P('M26 78H82V88H26q-5-5 0-10z','#ecd9b0')+R(30,24,40,22,'#e8b13a',2)+P('M36 32h28M36 39h18'),
  meter:R(22,10,56,80,'#e0a531',8)+R(30,18,40,24,'#8fa468',3)+P('M36 36l8-10 8 7 10-9')+C(50,62,13,'#30302f')+P('M50 62l7-8','none','stroke="#fff" stroke-width="3"')+P('M34 90q-20 4-24-16M66 90q20 4 24-16','none','stroke="#c9252d" stroke-width="4"'),
  kit:P('M34 34V20h32v14')+R(8,34,84,50,'#2b7fa8',5)+P('M8 58h84')+R(42,52,16,13,'#c9ced1',2)+P('M18 34L12 12q9-5 13 2l2 20z','#b9c3c8')+P('M76 34l4-22h8l-3 22z','#ffc53d'),

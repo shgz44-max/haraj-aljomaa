@@ -16,7 +16,7 @@ const MEDALS=[
  {id:'five',n:'ما يخسر',d:'5 بيعات رابحة ورا بعض',c:s=>s.f.best>=5,r:120},
  {id:'ten',n:'ماشي على الذهب',d:'10 بيعات رابحة ورا بعض',c:s=>s.f.best>=10,r:300},
  {id:'post',n:'قدّها',d:'سلّم 5 طلبات خاصة',c:s=>s.f.st.order>=5,r:200},
- {id:'guard',n:'حارس الحراج',d:'امسك 3 حرامية',c:s=>s.f.st.thief>=3,r:200},
+ {id:'guard',n:'حارس السوق',d:'امسك 3 حرامية',c:s=>s.f.st.thief>=3,r:200},
  {id:'honest',n:'صادق وأمين',d:'علّم 5 زباين بالعيب',c:s=>s.f.st.honest>=5,r:200},
  {id:'c20',n:'جمّاع',d:'مرّ عليك 20 غرض',c:s=>Object.keys(s.seen).length>=20,r:150},
  {id:'c50',n:'متحف متنقل',d:'مرّ عليك 50 غرض',c:s=>Object.keys(s.seen).length>=50,r:500},
