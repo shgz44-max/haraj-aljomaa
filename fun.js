@@ -28,6 +28,6 @@ const THIEF={skin:'#b98258',shape:'thin',nose:'slim',pc:'#1f1d22',head:'bald',st
 // أشكال الحرامية، وكل مرة يجي واحد غير اللي قبله
 const THIEVES=[THIEF,
  {skin:'#a9744c',shape:'long',nose:'hook',bt:'thick',head:'cap',headc:'#23262e',hair:'#1c1310',brow:'#1c1310',mus3:'#1c1310',goat:'#1c1310',cloth:'#5c6168',vest:'#1f1d22',jk:'leather',pc:'#2b3040',glass:2,lid:.3},
- {skin:'#c08a5e',shape:'square',nose:'wide',bt:'uni',head:'shemagh',noagal:1,brow:'#1c1310',cloth:'#6b5a43',vest:'#3a3128',jk:'vest',niq:1,niqc:'#a3222a',lid:.35},
+ {skin:'#c08a5e',shape:'square',nose:'wide',bt:'uni',head:'shemagh',noagal:1,brow:'#1c1310',cloth:'#6b5a43',vest:'#3a3128',jk:'vest',lith:1,lid:.35},
  {skin:'#d2a076',shape:'thin',nose:'btn',bt:'slit',head:'curl',hair:'#3a2114',brow:'#3a2114',stub:1,cloth:'#3f6a4a',vest:'#31455f',jk:'denim',pc:'#2f2d33',lid:.15,gap:1},
  {skin:'#8a5a3c',shape:'wide',nose:'ball',bt:'flat',head:'bald',beard:'#1c1310',brow:'#1c1310',blen:14,cloth:'#7a2f35',vest:'#26262b',jk:'leather',pc:'#3a3a40',lid:.45,ear:'big'}];
