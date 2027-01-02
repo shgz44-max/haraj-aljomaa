@@ -97,15 +97,18 @@ const town=(z=Z,p=z==2?2:ph())=>img(`t-${z}${p}`,1000,450,()=>placeIn(z,p),'bg',
 const SZ={kiosk:[250,262,kioskIn],cart:[250,246,cartIn],tent:[250,246,tentIn],cont:[250,246,contIn],truck:[330,236,truckIn],mat:[350,242,matIn]};
 // محل داخل جدار الزقاق، واللوحة مايلة مع الجدار
 const bayS=(q,s)=>{const [a,b]=q.bay,r=q.r;return `<button class="st by${r?' rt':''}" style="left:${(r?1000-b:a)/10}%;width:${(b-a)/10}%;top:${q.t}px;height:${q.b-q.t}px" data-a="enter:${s.id}">${img('bay-'+s.id,b-a,q.b-q.t,()=>rich(bayIn(q,s)),'bf',2.4)}<span class="wsg ${b-a<100?'sm':''}" style="top:${q.sy-q.t}px;background:${mixc(TINT[s.id],'#8a5a34',.1)};transform:skewY(${r?-7:7}deg)"><b>${s.n}</b><small>${SIGN[s.id]}</small></span></button>`};
+// محلك بالزقاق: لاصق بالجدار مثل باقي المحلات، وبضاعتك على رفوفه
+const myBay=()=>{const q={r:1,bay:[2,162],t:22,b:372,sy:82},l=listed().map(i=>i.t),G=[2,3,4,5,6,0,1].map(i=>l[i]),s={id:'me',mine:1,look:YOU,goods:G,c:dkc('shade'),p:['stand',.5,.268],boys:BOYN.map(n=>BOYS[n].look)};
+ return `<button class="st by rt mi" style="left:83.8%;width:16%;top:22px;height:350px" data-a="go:mine">${img(yk+dkk()+'bay-'+G,160,350,()=>rich(bayIn(q,s)),'bf',2.4)}<span class="wsg" style="top:60px;background:#b3352f;transform:skewY(-7deg)"><b>${DK.sign?esc(myName()):'بسطتك'}</b><small>اعرض وبع</small></span>${pays().length?`<span class="pym">${payI(pays()[0].p)}</span>`:''}</button>`};
 const booth=(q,s)=>{const [w,h,f]=SZ[q.t],[ox,oy,A]=SPOT[q.t],F=q.flip?-1:1,x=q.pose||F;
  return img(`b-${q.t}${x}-${s.id}`,w,h,()=>rich(f(s.id,s.look,q.pose||q.flip)),'',1.7)+S.stock[SK(s.id)].slice(0,A.length).map((i,n)=>{const [x,y,k]=A[n],t=`left:${((ox+F*x-50*k)/w*100).toFixed(1)}%;top:${((oy+y-90*k)/h*100).toFixed(1)}%;width:${(100*k/w*100).toFixed(1)}%`;return pic(i.t,'gz',t)}).join('')};
 // لوح باسم البايع مغروز قدام بسطته
-const sign=(n,d,c)=>`<span class="sg">${img('sg'+c,132,120,()=>signIn(c),'',2)}<b>${n}</b><small>${d}</small></span>`;
+const sign=(n,d,c)=>`<span class="sg">${img('sg'+c,132,120,()=>lux(signIn(c)),'',2)}<b>${n}</b><small>${d}</small></span>`;
 // البايع الجالس على الأرض في هذا السوق
 const spot=()=>PLACES[Z].L.find(x=>x.id==V.s);
 const floor=()=>{const q=spot();return q?.t=='mat'&&q.pose};
 const night=()=>Z==2?'<div class="ngl"></div>':'';
-const scene=s=>{const t=spot()?.t,c=TINT[s.id];return (t=='mat'||t=='truck'?town():t=='cart'?town()+img('aw'+c,1000,62,()=>awnIn(c),'awn',1.6):t=='tent'?wall('sadu','#5a3d3f'):t=='cont'?wall('zinc',c):wall(s.wall,s.tarp))};
+const scene=s=>{const t=spot()?.t,c=TINT[s.id];return (t=='mat'||t=='truck'?town():t=='cart'?town()+img('aw'+c,1000,62,()=>lux(awnIn(c),1.2),'awn',1.6):t=='tent'?wall('sadu','#5a3d3f'):t=='cont'?wall('zinc',c):wall(s.wall,s.tarp))};
 const ctr=s=>{const t=spot()?.t,p=t=='truck'?(s.id=='saad'?'#e2dac6':'#b83a3f'):t=='cont'?'#8d979f':t=='cart'?TINT[s.id]:'';return p?img('c-'+p,1000,190,()=>counterIn(1,p),'cnt',1.6):counter(1)};
 const JP=self.JPILE=+(self.JPILE??1),hsd=()=>V.s.length*3+V.s.charCodeAt(1);
 const heap=c=>`<button class="heap ${c}" data-a="junk" aria-label="كومة خردة">${img(`h-${c}${V.s}`,1000,230,()=>heapIn(JP,hsd(),1000,230,0,c=='hk'?.3:0),'',1.7)}</button>${night()}`;
@@ -193,7 +196,9 @@ function wipe(){const cv=$('dirt');if(!cv||cv.on)return;cv.on=1;const x=cv.getCo
  cv.onpointerdown=e=>{e.preventDefault();pv=null;Snd.init();try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.dw=1;rub(e)};cv.onpointermove=e=>{if(cv.dw||e.pointerType=='mouse'&&e.buttons)rub(e)};cv.onpointerup=cv.onpointercancel=()=>{cv.dw=0;pv=null}}
 /* --- شكل الزينة داخل البسطة --- */
 const nameS=()=>DK.sign?`<div class="nsg s${DK.sign}"><span class="nmt">${esc(myName())}</span></div>`:'';
-const decS=gr=>`${DK.shade||DK.light?img('dc-'+DK.shade+DK.light,1000,160,decIn,'dcr',1.6):''}${nameS()}${DK.side?`<div class="dsd ${gr?'g':''}">${img('sd-'+DK.side,100,100,()=>sideArt(DK.side),'',2)}</div>`:''}`;
+const decS=gr=>`${DK.shade||DK.light?img('dc-'+DK.shade+DK.light,1000,160,()=>lux(decIn(),1.2),'dcr',1.6):''}${nameS()}${DK.side?`<div class="dsd ${gr?'g':''}">${img('sd-'+DK.side,100,100,()=>sideArt(DK.side),'',2)}</div>`:''}`;
+// الصغار على الرفوف، والكبار قدام وعلى الأطراف عشان ما يغطون البايع
+const arrange=(a,fl)=>{a=[...a].sort((x,y)=>szOf(x.t)-szOf(y.t));const n=fl?0:a.length>5?Math.floor(PLACES[Z].g/2):2,b=a.slice(n),L=[],R=[];while(b.length){L.push(b.pop());if(b.length)R.unshift(b.pop())}return[...a.slice(0,n),...L,...R]};
 const VIEWS2={
  rival(){const r=S.f.rv,a=S.led.p||0;return `${town()}<div class="rvb">${img('rivb',400,424,()=>rich(rivalIn(GHAZI,1)),'',1.7)}<span class="rvs">بسطة غازي</span><button class="rme" data-a="rtap:0" aria-label="غازي"></button>${RGD.map(([t,x,y,w])=>`<button class="rgd ${V.tq==t?'ouch':''}" style="left:${x}%;top:${y}%;width:${w}%" data-a="rtap:${t}" aria-label="${ITEMS[t].n}">${pic(t)}</button>`).join('')}</div>${bubble('side')}
   <section class="pan" style="--tc:#3a2a55"><div class="hd"><h2>غازي المنافس</h2>${B('go:market','رجوع','sm')}</div><p class="kv">اللي يربح من البيع أكثر لين آخر اليوم ياخذ الجمعة. غلبته <b>${r.w}</b> وغلبك <b>${r.l}</b>.</p>${duel(a,rvG())}<p class="kv">ناوي يوصل اليوم <b>${fmt(r.tg+(r.x||0))}</b>.</p>
@@ -232,14 +237,14 @@ const VIEWS={
  market(){const z=Z,p=z==2?2:ph(),W=$('game').clientWidth,at=(x,w,y)=>{const m=Math.min(w*W/100,w>26?250:w>21&&y<300?188:w*9.4);return `left:${(x*W/100+(w*W/100-m)/2).toFixed(1)}px;width:${m.toFixed(1)}px;bottom:${450-y}px`};
   const o=S.f.order,has=o&&!o.d&&S.inv.some(i=>i.t==o.t),row=f=>PLACES[z].L.filter(q=>q.y>300==f).map(q=>{const s=SELLERS.find(x=>x.id==q.id);if(q.bay)return bayS(q,s,W);return `<button class="st ${q.t}${q.flip?' fl':''}${q.y>300?' fr':''}${q.x>50?' rt':''}" style="${at(q.x,q.w,q.y)}" data-a="enter:${s.id}">${booth(q,s)}${sign(s.n,SIGN[s.id],mixc(TINT[s.id],'#8a5a34',.1))}</button>`}).join('');
   const k=PLACES[z].L.find(q=>q.t=='kiosk'&&(q.id!='saad')),cat=z==1?[37.5,372]:k?[k.x+k.w*.36,k.y-Math.min(k.w*W/100,188)/250*226]:[34,300];
-  return `${town(z)}${SEAS[self.SEASON]?img('sz-'+self.SEASON,1000,450,()=>seasIn(self.SEASON),'bg sz',1.6)+`<span class="szt">${SEAS[self.SEASON].t}</span>`:''}${S.f.dust?`<div class="dusty">${[0,1,2].map(i=>`<i style="--i:${i}">${img('dust',460,150,dustIn,'',1.4)}</i>`).join('')}</div><span class="dtg">جمعة غبار: الأسعار أنزل</span>`:''}<h1 class="ttl">${img('board',260,66,boardIn,'',2)}<span>${z?PLACES[z].n:'سوق الجمعة'}</span></h1><div class="mk ${p==2?'nt':''} z${z}">${row(false)}
+  return `${town(z)}${SEAS[self.SEASON]?img('sz-'+self.SEASON,1000,450,()=>lux(seasIn(self.SEASON)),'bg sz',1.6)+`<span class="szt">${SEAS[self.SEASON].t}</span>`:''}${S.f.dust?`<div class="dusty">${[0,1,2].map(i=>`<i style="--i:${i}">${img('dust',460,150,dustIn,'',1.4)}</i>`).join('')}</div><span class="dtg">جمعة غبار: الأسعار أنزل</span>`:''}<h1 class="ttl">${img('board',260,66,()=>lux(boardIn()),'',2)}<span>${z?PLACES[z].n:'سوق الجمعة'}</span></h1><div class="mk ${p==2?'nt':''} z${z}">${row(false)}
   ${z?'':`<button class="st" style="${at(2,17.5,236)}" data-a="go:tools">${img('shop',200,202,()=>rich(shopIn()),'',1.7)}${sign('دكان العدة','عدد الفحص','#a5803a')}</button>`}
-  <button class="cat" style="left:${cat[0]}%;bottom:${450-cat[1]}px" data-a="cat" aria-label="قطوة السوق">${img('cat',100,60,catIn)}</button>
-  ${crowd()}${p<2&&z<2?`<div class="kids"><div class="kd a">${walkS('kd0',KIDS[0],0,.62)}</div><div class="kd z">${walkS('kd1',KIDS[1],0,.56,0,1)}</div><div class="bll">${img('ball',50,50,ballIn)}</div></div>`:''}
-  ${z==1?`<div class="stat">${img('stat',160,272,()=>rich(statIn()),'',2)}<b>شيخ السوق</b></div>`:''}${S.f.tut?`<button class="tea" style="left:${[88.5,65.5,61][z]}%${z==1?';bottom:114px':''}" data-a="tea" aria-label="راعي الشاي، الكوب بخمسة">${fig('tea',TEAMAN)}<span class="ty">${img('tray',80,46,trayIn)}</span><span class="tp">شاي 5</span></button>`:''}${S.f.rv?.tg?`<button class="st rv" style="${at(...z==1?[16,13.4,398]:[27.1,14.7,384])}" data-a="go:rival" aria-label="غازي المنافس">${img('rivl',200,212,()=>rich(rivalIn(GHAZI)),'',2)}<span class="rvs">غازي <b>${fmt(rvG())}</b></span></button>`:''}${row(true)}
-  <button class="st mi" style="${at(...z==1?[78,21.5,392]:[S.f.rv?.tg?40.6:37.5,25,387])}" data-a="go:mine">${img(yk+dkk()+'m-'+S.lv,300,204,()=>rich(mineIn(S.lv)),'',1.7)}<span class="gds l${S.lv}">${listed().slice(0,4).map(i=>pic(i.t)).join('')}</span>${sign(DK.sign?`<i class="nmt">${esc(myName())}</i>`:'بسطتك','اعرض وبع','#b3352f')}${pays().length?`<span class="pym">${payI(pays()[0].p)}</span>`:''}</button></div>${rainS()}
+  <button class="cat" style="left:${cat[0]}%;bottom:${450-cat[1]}px" data-a="cat" aria-label="قطوة السوق">${img('cat',100,60,()=>lux(catIn()))}</button>
+  ${crowd()}${p<2&&z<2?`<div class="kids"><div class="kd a">${walkS('kd0',KIDS[0],0,.62)}</div><div class="kd z">${walkS('kd1',KIDS[1],0,.56,0,1)}</div><div class="bll">${img('ball',50,50,()=>lux(ballIn(),.9))}</div></div>`:''}
+  ${z==1?`<div class="stat">${img('stat',160,272,()=>rich(statIn()),'',2)}<b>شيخ السوق</b></div>`:''}${S.f.tut?`<button class="tea" style="left:${[88.5,65.5,61][z]}%${z==1?';bottom:114px':''}" data-a="tea" aria-label="راعي الشاي، الكوب بخمسة">${fig('tea',TEAMAN)}<span class="ty">${img('tray',80,46,()=>lux(trayIn(),.6))}</span><span class="tp">شاي 5</span></button>`:''}${S.f.rv?.tg&&!z?`<button class="st rv" style="${at(27,19.2,397)}" data-a="go:rival" aria-label="غازي المنافس">${img('rivl',200,212,()=>rich(rivalIn(GHAZI)),'',2)}<span class="rvs">غازي <b>${fmt(rvG())}</b></span></button>`:''}${row(true)}
+  ${z==1?myBay():`<button class="st mi" style="${at(S.f.rv?.tg&&!z?46.8:37.5,25,390)}" data-a="go:mine">${img(yk+dkk()+'m-'+S.lv,300,204,()=>rich(mineIn(S.lv)),'',1.7)}<span class="gds l${S.lv}">${listed().slice(0,4).map(i=>pic(i.t)).join('')}</span>${sign(DK.sign?`<i class="nmt">${esc(myName())}</i>`:'بسطتك','اعرض وبع','#b3352f')}${pays().length?`<span class="pym">${payI(pays()[0].p)}</span>`:''}</button>`}</div>${rainS()}
   <nav class="bar2"><button class="sign" data-a="go:book">دفتر التاجر<small>أوسمة وأغراض</small></button><button class="note npb" data-a="people">جريدة الناس<b>طباعهم وأسرارهم</b></button>${S.f.tut?`<button class="note" data-a="board">أهداف اليوم<b>${S.f.q.filter(q=>q.h>=q.n).length} من ${S.f.q.length}</b></button>${o?`<button class="note or ${has?'has':''}" ${has?'data-a="order"':'data-a="board"'}>${pic(o.t)}<span>${o.d?'تسلّم':has?'سلّم الطلب':'مطلوب'}<b>${fmt(o.p)}</b></span></button>`:''}`:''}<button class="sign" data-a="zone">الأسواق<small>${z<2&&isOpen(z+1)?'غيّر المكان':z<2?(S.day<PLACES[z+1].u?`الجديد الجمعة ${PLACES[z+1].u}`:`الجديد بسمعة ${PLACES[z+1].rep}`):PLACES[z].n}</small></button></nav>`},
- stall(){const s=curS(),g=S.stock[SK(s.id)],fl=floor();
+ stall(){const s=curS(),fl=floor(),g=arrange(S.stock[SK(s.id)],fl);
   const it=i=>`<button class="it ${i.pat<=0?'off':''}" data-a="look:${i.id}">${pic(i.t)}${FXI[i.t]=='stink'?ixf(i.t):''}<span>${ITEMS[i.t].n}</span>${S.f.order&&!S.f.order.d&&S.f.order.t==i.t?'<u>مطلوب</u>':''}${i.pat<=0?`<em>ما ${FG(s.look,'يبيع','تبيع')}${hu(i.t)}</em>`:i.asked?`<em>${fmt(i.ask)}</em>`:''}</button>`;
   const empty=g.length?'':'<p class="empty">خلّصت بضاعته! ارجع له الجمعة الجاية.</p>',
    ui=`<div class="sb">${bubble()}<button class="nt" data-a="who:${s.id}"><b>${s.n}</b> ${s.trait}</button></div>`,nav=`${back('market')}${S.inv.length?`<button class="b bk k2" data-a="go:mine">${ic('box')}بسطتي</button>`:''}<button class="b bk ${S.inv.length?'k3':'k2'} frd" data-a="story">${ic('heart')}سولف مع${s.id=='umw'?'ها':'ه'}${stN(s.id)?'<u></u>':''}</button>`;
@@ -275,7 +280,7 @@ const VIEWS={
   ${c.done?B('gone','ارجع لبسطتك','bl'):V.aim?aimBar():`${B('cyes',`${ic('deal')}<span>بع${hu(i.t)} بـ ${sar(c.offer)}</span>`,'go')}${c.offer<i.price?slider(c.offer,i.price,r5((c.offer+i.price)/2),'سعرك')+B('ccount',`${ic('ask')}<span>رد ${FG(FOLK[c.f],'عليه','عليها')} بـ <i data-lv="">${fmt(r5((c.offer+i.price)/2))}</i></span>`,'bl'):''}<div class="row">${i.flaw&&i.k.flaw&&!c.told?B('ctell',ic('flaw')+FG(FOLK[c.f],'علّمه بالعيب','علّمها بالعيب')):''}${c.sweet||c.offer>=i.price?'':B('sweet',ic('shine')+FG(FOLK[c.f],'زيّن له البضاعة','زيّن لها البضاعة'))}${B('cno',ic('no')+'ما أبيع')}</div>`}</section>`},
  tools(){return page('دكان العدة',`<p>كل كم جمعة يوصل الدكان شي جديد.</p><div class="two">${TOOLS.map(t=>{const lk=t.u>S.day&&!has(t.id);return `<div class="li ${lk?'lkd':''}">${pic('t_'+t.id)}<div><h3>${t.n}</h3><p class="kv">${t.d}</p></div>${has(t.id)?'<b class="good">عندك</b>':lk?`<b class="lkb">${LOCK}الجمعة ${t.u}</b>`:B('tool:'+t.id,sar(t.c),'sm bl',S.cash<t.c?'disabled':'')}</div>`}).join('')}</div>`)},
  map(){const c=V.c??Math.min(9,(Math.min(S.day,ROAD)-1)/10|0),d=V.d??(Math.min(9,(Math.min(S.day,ROAD)-1)/10|0)==c?Math.min(S.day,ROAD):c*10+1),on=S.f.go==S.day,r=S.f.rd[d],g=giftN(d),W=$('game').clientWidth;
-  return `${img('road'+c,1000,450,()=>roadIn(c),'bg',1.6)}<h1 class="ttl">${img('board',260,66,boardIn,'',2)}<span>${CHAP[c]}</span></h1>
+  return `${img('road'+c,1000,450,()=>roadIn(c),'bg',1.6)}<h1 class="ttl">${img('board',260,66,()=>lux(boardIn()),'',2)}<span>${CHAP[c]}</span></h1>
   <div class="rdn">${Array.from({length:10},(_,i)=>{const n=c*10+i+1,[x,y]=NODE(i),q=S.f.rd[n],cu=n==S.day;return `<button class="nd ${n<S.day?'ok':cu?'nw':'no'} ${bigF(n)?'bgf':''} ${n==d?'sel':''}" style="left:${x/10}%;top:${y}px" data-a="nod:${n}" aria-label="الجمعة ${n}">${cu?`<span class="nf">${face(yk,YOU,1)}</span>`:n>S.day&&gift(n)?`<span class="gf">${GIFT}</span>`:''}<b>${n>S.day?LOCK:''}${n}</b>${n<S.day?starS(q?.[0]??0):''}</button>`}).join('')}</div>
   ${c?'<button class="pgb r" data-a="chap:-1" aria-label="الدرب اللي قبل"></button>':''}${c<9?'<button class="pgb l" data-a="chap:1" aria-label="الدرب اللي بعد"></button>':''}
   <section class="rdp"><div><h2>الجمعة ${S.day>ROAD&&d==ROAD?S.day:d}${bigF(d)?' <small>جمعة كبيرة</small>':''}</h2>${d<S.day&&S.day<=ROAD?`<p>${r?`أخذت ${r[0]} من 3 نجوم، والفرق في جيبك <b dir="ltr">${fmt(r[1])}</b>`:'خلّصتها.'}</p>`:`<p>${d>S.day?'':howT(d)}3 نجوم تعطيك <b class="good">${fmt(starR(3,d))} ريال</b> و <b>${starX(3,d)} خبرة</b></p>`}${g.length?`<p class="gfl">${GIFT}<span>${d>S.day?'يفتح لك':'انفتح لك'}: ${g.slice(0,5).join('، ')}${g.length>5?' وغيرها':''}</span></p>`:''}</div>${TRY&&d!=S.day?B('tday:'+d,'جرّب هالجمعة','go'):d==S.day||S.day>ROAD?B('fri',on?'كمّل الجمعة':'ابدأ الجمعة','go'):d>S.day?`<b class="lkb">${LOCK}مقفولة</b>`:starS(r?.[0]??0,'l')}</section>`},
@@ -378,19 +383,19 @@ function crowd(){const now=performance.now()/1000;
  return [0,1,2,3,4,5].map(i=>{const f=(S.day*3+Z*5+i*3)%FOLK.length,T=26+i*3,w=52+i*2.5,c=.734*(FOLK[f].pc?1:.62)*w*T/1100,y=270+i*9,r=i%2;return `<div class="man" style="width:${w}px;top:${y-w*2.03}px;--a:${r?'1010px':'-90px'};--b:${r?'-90px':'1010px'};animation-duration:${T}s;animation-delay:${-((now+i*13)%T).toFixed(2)}s">${walkS('c'+f,FOLK[f],0,c,-i*.37,r)}</div>`}).join('')}
 // الكورة تضرب بسطة وتنزل أسعارها
 function ball(){if(!S.f.tut||Z>1||ph()>1||S.f.bl==S.day||!ch(.16))return;S.f.bl=S.day;const s=pick(SELLERS);S.stock[SK(s.id)].forEach(i=>{i.ask=r5(i.ask*.82);i.min=Math.min(i.ask,r5(i.min*.82))});
- const q=PLACES[Z].L.find(x=>x.id==s.id);fx(`<div class="fly" style="--x:${q.x+q.w/2}%;--y:${q.y-60}px">${img('ball',50,50,ballIn)}</div><!---->`,1700);Snd.bad();toast(`${s.n}: ${talk('you','ball')}`);return true}
+ const q=PLACES[Z].L.find(x=>x.id==s.id);fx(`<div class="fly" style="--x:${q.x+q.w/2}%;--y:${q.y-60}px">${img('ball',50,50,()=>lux(ballIn(),.9))}</div><!---->`,1700);Snd.bad();toast(`${s.n}: ${talk('you','ball')}`);return true}
 // ونيت وقف ينزّل بضاعة: خذ قبل غيرك
 function pickup(){if(!S.f.tut||S.f.pk==S.day||S.t>=DAY-20||S.cash<40||!ch(.14))return;S.f.pk=S.day;
  const pool=Object.keys(ITEMS).filter(t=>ITEMS[t].base*.6<=S.cash).sort(()=>Math.random()-.5).slice(0,3);if(pool.length<3)return;
  const G=pool.map(t=>{const i=mk(t);return{i,c:r5(Math.max(5,val(i,1)*rnd(.4,.6)))}});chase=1;$('view').inert=true;Snd.event();me('pick');
- const e=fx(`<div class="pku"><div class="car">${img('car',330,166,carIn)}</div><div class="pks">${G.map(({i,c},x)=>`<button class="pk" data-x="${x}">${pic(i.t)}<b>${fmt(c)}</b></button>`).join('')}</div><button class="b pkx">خلّه يروح</button></div>`,60000),bar=fx('<div class="tleft"><i></i><b>الحق على البضاعة!</b></div>',60000);
+ const e=fx(`<div class="pku"><div class="car">${img('car',330,166,()=>rich(carIn()))}</div><div class="pks">${G.map(({i,c},x)=>`<button class="pk" data-x="${x}">${pic(i.t)}<b>${fmt(c)}</b></button>`).join('')}</div><button class="b pkx">خلّه يروح</button></div>`,60000),bar=fx('<div class="tleft"><i></i><b>الحق على البضاعة!</b></div>',60000);
  const D=RM.matches?12000:8000;let el=0,pv=performance.now(),n=0;const left=()=>[...e.querySelectorAll('.pk')].filter(x=>!x.disabled);
  const end=()=>{if(!chase)return;chase=0;bar.remove();e.classList.add('bye');setTimeout(()=>e.remove(),700);$('view').inert=false;n?me('got'):me('pickgo');after();render()};
  e.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b||b.disabled||!chase)return;if(b.classList.contains('pkx'))return end();const g=G[b.dataset.x];if(g.c>S.cash){b.classList.remove('ouch');void b.offsetWidth;b.classList.add('ouch');Snd.bad();return}
   own(g.i,g.c);money();n++;b.disabled=true;b.classList.add('mine');if(!left().length)end()});
  (function run(){if(!chase)return;const now=performance.now();el+=Math.min(50,now-pv);pv=now;bar.firstElementChild.style.width=100-el/D*100+'%';if(el>D*.55&&!e.tk&&left().length>1){e.tk=1;const b=pick(left());b.disabled=true;b.classList.add('took')}if(el>D)return end();requestAnimationFrame(run)})();return true}
 /* --- الفلوس على الطاولة، والحرامي اللي يمشي لها --- */
-let chase=0,T=null,TW=0;
+let chase=0,T=null,TW=0,TC=0,TN=12;
 const pays=()=>S.f.pay||=[],unpay=()=>{S.cash+=pays().reduce((a,p)=>a+p.p,0);S.f.pay=[]};
 const payQ=p=>p.q||=payOf(p.p);
 const payS=()=>pays().map((p,i)=>`<button class="pay p${i} ${S.f.pg?'':'nw'} ${p.n?'in':''}" data-a="grab:${p.id}" aria-label="خذ الفلوس، ${fmt(p.p)} ريال">${payI(payQ(p))}<em>${fmt(p.p)}</em>${S.f.pg?'':'<u>خذها!</u>'}</button>`).join('');
@@ -412,27 +417,27 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.pay');i
 for(const t of ['pointerup','pointercancel'])document.addEventListener(t,e=>{if(e.pointerId===HX)stopH()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.pay'))e.preventDefault()});
 // الطيران: الورقة تتموّج وتنثني وهي طالعة بقوس، والعملة تنقلب. كلها على لوحة وحدة
-let FM=[],FC;
-function flyM(c,d,x,y,w){if(RM.matches)return;const s=new Image();s.src=cache[c?'coin'+d:'note'+d];const t=$('cash'),[tx,ty]=offs(t);FM.push({c,d,x,y,w,s,tx:tx+t.offsetWidth/2,ty:ty+t.offsetHeight/2,t0:performance.now(),T:c?620:780,r:rnd(-1,1),h:rnd(.8,1.2)});
- if(!FC){const g=$('game');FC=document.createElement('canvas');FC.className='fm';FC.width=g.clientWidth*1.5;FC.height=g.clientHeight*1.5;$('fx').append(FC);requestAnimationFrame(stepM)}}
-function stepM(now){const X=FC.getContext('2d');X.setTransform(1.5,0,0,1.5,0,0);X.clearRect(0,0,FC.width,FC.height);
+let FM=[],FC,FQ=2;
+function flyM(c,d,x,y,w){if(RM.matches)return;const s=new Image();c?coinFI(d):noteI(d);s.src=cache[c?'coinf'+d:'note'+d];const t=$('cash'),[tx,ty]=offs(t);FM.push({c,d,x,y,w,s,tx:tx+t.offsetWidth/2,ty:ty+t.offsetHeight/2,t0:performance.now(),T:c?620:780,r:rnd(-1,1),h:rnd(.8,1.2)});
+ if(!FC){const g=$('game');FC=document.createElement('canvas');FC.className='fm';FQ=Math.min(3,Math.max(1.5,(self.STK||1)*devicePixelRatio));FC.width=g.clientWidth*FQ;FC.height=g.clientHeight*FQ;$('fx').append(FC);requestAnimationFrame(stepM)}}
+function stepM(now){const X=FC.getContext('2d');X.setTransform(FQ,0,0,FQ,0,0);X.clearRect(0,0,FC.width,FC.height);
  FM=FM.filter(m=>{const u=Math.max(0,(now-m.t0)/m.T);if(u>=1){const e=$('cash');e?.parentNode.animate?.([{transform:'scale(1.07)'},{transform:'none'}],130);return false}
   // أول شي ترتفع من الكومة، بعدين تلف بقوس واسع لين رصيدك
   const k=u<.5?2*u*u*.9+.1*u:1-(1-u)**2*2+.0*u,e=Math.min(1,Math.max(0,k)),a=1-e,cx=m.x+(m.tx-m.x)*.12-40*m.h,cy=Math.min(m.y,m.ty)-10+30*m.r,cx2=m.x+(m.tx-m.x)*.62,cy2=m.ty+150*m.h,
    px=a*a*a*m.x+3*a*a*e*cx+3*a*e*e*cx2+e*e*e*m.tx,py=a*a*a*m.y+3*a*a*e*cy+3*a*e*e*cy2+e*e*e*m.ty,z=1+.6*Math.sin(Math.PI*Math.min(1,u*1.3))-.5*Math.max(0,u-.6)/.4;
   X.save();X.globalAlpha=u>.9?(1-u)*10:1;X.translate(px,py);
-  if(m.c){const f=Math.cos(u*18),R=m.w*.44*z;X.rotate(m.r*.5+u*2);X.scale(1,Math.max(.16,Math.abs(f)));X.fillStyle=m.d?'#ffd34d':'#dfe3e4';X.strokeStyle='#2b1a12';X.lineWidth=2;X.beginPath();X.arc(0,0,R,0,7);X.fill();X.stroke();X.strokeStyle=m.d?'#b67d1e':'#8f9799';X.lineWidth=1.6;X.beginPath();X.arc(0,0,R*.6,0,7);X.stroke()}
+  if(m.c){const f=Math.cos(u*18),R=m.w*.5*z,h=Math.max(.14,Math.abs(f));X.rotate(m.r*.5+u*2);X.fillStyle=m.d?'#8a5510':'#5c676f';X.strokeStyle='#2b1a12';X.lineWidth=1;X.beginPath();X.ellipse(0,R*.16*(1-h),R,R*h,0,0,7);X.fill();X.stroke();X.scale(1,h);if(m.s.naturalWidth)X.drawImage(m.s,-R,-R,R*2,R*2)}
   else if(m.s.naturalWidth){const W=m.w*z,H=W*m.s.naturalHeight/m.s.naturalWidth,N=22,sw=m.s.naturalWidth/N,am=H*.55*Math.sin(Math.PI*Math.min(1,u*1.15)),f=i=>am*Math.sin(i/N*4.2-u*13+m.r),q=1-.28*Math.sin(Math.PI*Math.min(1,u*1.15));X.rotate((-.5*m.h*Math.sin(Math.PI*u)+m.r*.25*u));X.scale(q,1);
    for(let i=0;i<N;i++){const y0=f(i),y1=f(i+1),s=(y1-y0)/(W/N);X.save();X.transform(1,s,0,1,-W/2+i*W/N,y0);X.drawImage(m.s,i*sw,0,sw,m.s.naturalHeight,0,-H/2,W/N+.6,H);const g=Math.max(-.3,Math.min(.3,s*.35));X.restore();if(Math.abs(g)>.04){X.save();X.transform(1,s,0,1,-W/2+i*W/N,y0);X.fillStyle=g>0?`rgba(20,10,5,${g})`:`rgba(255,255,255,${-g})`;X.fillRect(0,-H*.4,W/N+.3,H*.8);X.restore()}}}
   X.restore();return true});
  if(FM.length)requestAnimationFrame(stepM);else{FC.remove();FC=null}}
 // بضاعة: مرة في اليوم بالكثير، وما عندك زباين
 function thief(){if(T)return true;const l=listed();if(has('safe')||!S.f.tut||S.day<2||!l.length||cust.length||S.f.th==S.day||!ch(.12))return;S.f.th=S.day;robber(l.sort((a,b)=>a.price-b.price)[0].id);return true}
-function robber(it){const gr=!S.lv,w=$('game').clientWidth,W=gr?112:150;
- const e=fx(`<div class="tw ${gr?'g':''}"><button class="tf" aria-label="اضرب الحرامي"><div class="stp">${gr?walkS('thief',THIEF,-1,.6,performance.now()/1000,1,.9):img('thief',240,290,()=>faceIn(THIEF,-1),'',1.5)}</div><span></span></button></div>`,9e5),arm=fx(`<div class="arm">${img('tarm',160,48,armIn,'',2)}</div>`,9e5),bar=fx('<div class="tleft tfb"><b></b></div>',9e5);
+let LTH=Math.random()*5|0;function robber(it){const th=LTH=(LTH+1+(Math.random()*(THIEVES.length-1)|0))%THIEVES.length;const gr=!S.lv,w=$('game').clientWidth,W=gr?112:150;
+ const e=fx(`<div class="tw ${gr?'g':''}"><button class="tf" aria-label="اضرب الحرامي"><div class="stp">${gr?walkS('thief'+th,THIEVES[th],-1,.6,performance.now()/1000,1,.9):img('thief'+th,240,290,()=>faceIn(THIEVES[th],-1),'',1.5)}</div><span></span></button></div>`,9e5),arm=fx(`<div class="arm">${img('tarm',160,48,()=>lux(armIn()),'',2)}</div>`,9e5),bar=fx('<div class="tleft tfb"><b></b></div>',9e5);
  T={it,gr,W,x:w+10,w,ph:'in',e,b:e.firstElementChild,arm,bar,t:0,pv:performance.now(),loot:null};T.b.addEventListener('click',ev=>{ev.stopPropagation();whack()});tipT();Snd.event();me('thief');requestAnimationFrame(stepT)}
 const tipT=()=>{const b=has('bat');T.bar.firstElementChild.textContent=T.loot?(b?'سرقها! اضربه قبل يهرب!':'سرقها! لازم لك مضرب من دكان العدة'):b?'حرامي! اضربه بالمضرب!':T.it?'حرامي! وما عندك مضرب':'حرامي! خذ فلوسك قبل يوصلها!'};
-const offT=()=>{for(const x of ['e','arm','bar'])T[x].remove();T=null;TW=0};
+const offT=()=>{for(const x of ['e','arm','bar'])T[x].remove();T=null;TW=0;TC=performance.now()+75e3};
 // وين الشي اللي جاي عشانه، بمقاس الشاشة الداخلي
 function aimT(){const q=$('view').querySelector(T.it?`.tray [data-a="own:${T.it}"]`:'.pay');if(!q)return null;const g=$('game');let x=0,y=0,n=q;while(n&&n!=g){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return{x:x+q.offsetWidth/2,y:y+q.offsetHeight/2}}
 function faceT(l){const c=T.b.querySelector('canvas');if(c){c.style.transform=l?'':'scaleX(-1)'}}
@@ -453,7 +458,7 @@ function whack(){if(T.hit)return;if(!has('bat')){if(T.nb)return;T.nb=1;Snd.bad()
  setTimeout(()=>{if(!T)return;Snd.bonk();buzz([30,40,30]);T.ph='out';T.arm.style.opacity=0;T.bar.remove();T.b.classList.add('ouch');T.b.querySelector('span').innerHTML='<svg viewBox="0 0 90 40" class="dz">'+[14,45,76].map((x,i)=>`<path transform="translate(${x} ${i%2?12:24})" d="M0-11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd34d" stroke="#2b1a12" stroke-width="2"/>`).join('')+'</svg>';
   did('thief');if(S.f.tr!=S.day){S.f.tr=S.day;rep(3,'مسكت الحرامي')}if(l?.i){S.inv.push(l.i);me('caught')}else if(l){S.cash+=l.p;coins();paySnd(l.p);me('mback')}else me(T.it?'caught':'mback');after();render()},170)}
 // الفلوس المتروكة تجيب الحرامي
-setInterval(()=>{if(!S||T||chase||modal||document.hidden||!S.intro)return;if(!pays().length||!S.f.tut||S.day<2){TW=0;return}if(V.v=='mine'){TW+=.5;if(TW>=8)robber()}else if(V.v!='cust')TW=Math.max(TW,5.5)},500);
+setInterval(()=>{if(!S||T||chase||modal||document.hidden||!S.intro)return;if(!pays().length||!S.f.tut||S.day<2){TW=0;return}if(V.v!='mine')return;TW+=.5;if(TW<TN)return;TW=0;TN=rnd(9,18);if(performance.now()>TC&&Math.random()<TP)robber()},500);
 /* ---------- مدرّب أول بيعة ---------- */
 function hint(){if(S.f.tut||modal)return;const l=listed(),q=(s,k)=>{const e=[...$('view').querySelectorAll(s)].find(x=>!x.disabled);return e&&[e,k]};
  const c=cust[V.c];if(V.v=='cust')return q(c?.done?'[data-a=gone]':'[data-a=cyes]','c11');

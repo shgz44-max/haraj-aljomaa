@@ -281,3 +281,7 @@ button.big{background:none;border:0;padding:0}.ix{position:absolute;left:50%;top
 .aw{position:absolute;left:50%;top:0;width:110px;margin-left:-55px;pointer-events:none;transform-origin:50% 100%;animation:aw 30s cubic-bezier(.5,.08,.85,.5) infinite}.aw canvas{display:block;width:100%;height:auto}@keyframes aw{0%{transform:translate(var(--x0),-9px) scale(.24);opacity:0}5%{opacity:1}to{transform:translate(var(--x1),350px) scale(1.35)}}
 @media(prefers-reduced-motion:reduce){.aw{display:none}}
 .aws{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+/* الأغراض بأحجامها: الكبير كبير والصغير صغير */
+.it>img,.gds img,.big>img{transform-origin:50% 92%}.top3 .it>img{scale:var(--sz,1)}.shelf .it>img{scale:calc(1 + (var(--sz,1) - 1)*.5)}.tray .it>img{scale:calc(1 + (var(--sz,1) - 1)*.6)}.gds img{scale:calc(1 + (var(--sz,1) - 1)*.75)}.big>img{scale:calc(1 + (var(--sz,1) - 1)*.5)}
+.gz{transform-origin:50% 92%;scale:calc(1 + (var(--sz,1) - 1)*.6)}
+.z0 .st[data-a="enter:saad"]:has(~.rv) .sg{left:17%}.by .pym{top:61.5%;left:30%;width:46px}

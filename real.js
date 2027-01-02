@@ -43,4 +43,11 @@ const itemIn=(t,dirty)=>{const n=[...t].reduce((a,c)=>a*7+c.charCodeAt(0),3)%90;
 <feOffset in="SourceAlpha" dx="-2.2" dy="-3" result="o"/><feGaussianBlur in="o" stdDeviation="2.4" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="i"/><feColorMatrix in="i" values="0 0 0 0 .08 0 0 0 0 .03 0 0 0 0 .02 0 0 0 .7 0" result="i1"/>
 <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d1"/><feMergeNode in="k1"/><feMergeNode in="i1"/><feMergeNode in="s1"/></feMerge><feComponentTransfer><feFuncR type="linear" slope="1.17"/><feFuncG type="linear" slope="1.15"/><feFuncB type="linear" slope="1.11"/></feComponentTransfer></filter><radialGradient id="gs"><stop offset=".3" stop-color="#1a0a04" stop-opacity=".5"/><stop offset="1" stop-color="#1a0a04" stop-opacity="0"/></radialGradient></defs><ellipse cx="51" cy="91" rx="46" ry="7.500" fill="url(#gs)"/><g filter="url(#rl)"><g transform="translate(0 ${DOWN[t]||0})">${ART[t]}</g></g>`};
 const DOWN={skate:16,sungl:18,pad:7,drone:10,horn:16,vr:10,saw:8,drill:6,deck:12,jack:3,flyrug:0,headph:-4};
-const pic=(t,c='',st='',dirty=0)=>img((dirty?'id-':'i-')+t,100,100,()=>itemIn(t,dirty),c,2.6,st);
+// حجم كل غرض على الطبيعة مقارنة بغيره. اللي ما هو مذكور حجمه 1
+const SZI={};for(const [k,v] of Object.entries({
+ 1.75:'arcade pump',1.5:'cupb ladder bike sofa tent traffic midfa cardoor kidcar',1.25:'chair cradle mirror popcorn oud tire genset boatm speaker rug flyrug cooler balon thobe cuckoo paint cage telesc detector',
+ .8:'iron kettle phone cam lantern lamp1 deck plug horn hlight vase ball helmet shoes headph drill vr hand brick mixer mabk najr dallah tablet fanr plasma dinoegg chess meteor mask hlwa ragdoll batt radio robot',
+ .62:'smart tape watch smartw ring coin stamp perfume neck key compass shell cups sungl hourg pad zina'}))v.split(' ').forEach(t=>SZI[t]=+k);
+const szOf=t=>SZI[t]||1;
+const pic=(t,c='',st='',dirty=0)=>img((dirty?'id-':'i-')+t,100,100,()=>itemIn(t,dirty),c,2.6,`--sz:${szOf(t)};${st}`);
+self.SZB=k=>/^id?-/.test(k)?szOf(k.slice(k.indexOf('-')+1)):1;
