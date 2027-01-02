@@ -68,7 +68,7 @@ function line(s,k,p,m,more=[]){let n=draw(s.id+k,s[k].length);if(!Snd.ready(`${s
 const speak=(s,k,p,m=0)=>line(s,k,p,m);
 function spend(m){const a=S.t;S.t=Math.min(DAY,S.t+m);
  if(V.v!='mine'&&V.v!='cust')for(const n of BOYN){const b=BOYS[n];if(Math.floor(a/b.w)==Math.floor(S.t/b.w))continue;const i=pick(listed());if(!i||i.price>val(i)*rnd(.8,1.3)*b.up)continue;const p=Math.max(5,r5(i.price*b.net));sold(i,p);me('boy',p,1);$('toast').firstChild.classList.add('byt');$('toast').firstChild.insertAdjacentHTML('afterbegin',byF(n)+pic(i.t))}}
-function sold(i,p,tb){if(tb){pays().push({p,id:++S.uid,n:1});TW=Math.min(TW,3);if(pays().length>3){const [a,b]=S.f.pay;b.p+=a.p;S.f.pay.shift()}}else S.cash+=p;S.tot+=p-i.paid;S.led.sell+=p;S.led.n++;did('sell');xp(6+Math.max(0,Math.min(20,(p-i.paid)/15)));if(p>=i.paid*2)did('double');if(isHot(i.t))did('hot');if(p>i.paid){S.f.streak++;S.f.best=Math.max(S.f.best,S.f.streak);did('streak',S.f.streak);if(S.f.streak%5==0)rep(2,'سلسلة ربح')}else S.f.streak=0;S.led.p=(S.led.p||0)+p-i.paid;if(S.f.rv?.tg&&S.f.ld!=S.day&&S.led.p>S.f.rv.tg+(S.f.rv.x||0)){S.f.ld=S.day;setTimeout(()=>{if(!modal)me('lead')},2600)}S.f.ls={t:i.t,p,c:i.cond};if(i.rare)found(i);if(!S.f.tut){S.f.tut=1;newDay()}S.inv=S.inv.filter(x=>x!==i);if(V.v!='cust')cust=cust.filter(c=>c.i!=i.id);rep(1,'بعت غرض');Snd.sell()}
+function sold(i,p,tb){if(tb){pays().push({p,id:++S.uid,n:1});TW=Math.min(TW,3);if(pays().length>3){const [a,b]=S.f.pay;b.p+=a.p;b.q=0;S.f.pay.shift()}}else S.cash+=p;S.tot+=p-i.paid;S.led.sell+=p;S.led.n++;did('sell');xp(6+Math.max(0,Math.min(20,(p-i.paid)/15)));if(p>=i.paid*2)did('double');if(isHot(i.t))did('hot');if(p>i.paid){S.f.streak++;S.f.best=Math.max(S.f.best,S.f.streak);did('streak',S.f.streak);if(S.f.streak%5==0)rep(2,'سلسلة ربح')}else S.f.streak=0;S.led.p=(S.led.p||0)+p-i.paid;if(S.f.rv?.tg&&S.f.ld!=S.day&&S.led.p>S.f.rv.tg+(S.f.rv.x||0)){S.f.ld=S.day;setTimeout(()=>{if(!modal)me('lead')},2600)}S.f.ls={t:i.t,p,c:i.cond};if(i.rare)found(i);if(!S.f.tut){S.f.tut=1;newDay()}S.inv=S.inv.filter(x=>x!==i);if(V.v!='cust')cust=cust.filter(c=>c.i!=i.id);rep(1,'بعت غرض');Snd.sell()}
 function own(i,p){S.cash-=p;i.paid=p;S.led.buy+=p;S.seen[i.t]=1;S.inv.push(i);if(i.rare&&i.k.rare)found(i);xp(3);did('buy');Snd.buy()}
 const clock=()=>{const m=420+Math.round(S.t*2.5);return `${m/60|0}:${String(m%60).padStart(2,'0')}`};
 
@@ -209,7 +209,7 @@ const VIEWS2={
 };
 const A2={
  // تاخذ الفلوس اللي حطها الزبون
- grab(id){const k=pays().findIndex(p=>p.id==id);if(k<0)return true;const [p]=S.f.pay.splice(k,1);S.cash+=p.p;S.f.pg=1;TW=0;paySnd(p.p);coins();buzz(20);fx(`<div class="gpay p${k}">${payI(p.p)}</div>`,520)},
+ grab(id){if(performance.now()-HD>450)pull(id);return true},
  // تلمس أغراض غازي ويعصّب
  rtap(t){let n=6;if(t!='0')do n=1+Math.random()*5|0;while(n==V.tn);V.tn=n;V.tq=t;say=talk('ghazi','tc'+n);buzz(15)},
  boys(){S.f.wk??=0;ask('مين يشتغل عندك؟',`<div class="bys">${BOYS.map((b,i)=>`<button data-a="boy:${i}" class="${S.f.wk==i?'on':''}">${byF(i)}<b>${b.n}</b><small>${b.d}</small></button>`).join('')}</div><p class="kv">يبيع لك وأنت تلف بالسوق. تقدر تغيّره متى ما تبي من بسطتك.</p>`,[['تمام',()=>{}]])},
@@ -392,8 +392,40 @@ function pickup(){if(!S.f.tut||S.f.pk==S.day||S.t>=DAY-20||S.cash<40||!ch(.14))r
 /* --- الفلوس على الطاولة، والحرامي اللي يمشي لها --- */
 let chase=0,T=null,TW=0;
 const pays=()=>S.f.pay||=[],unpay=()=>{S.cash+=pays().reduce((a,p)=>a+p.p,0);S.f.pay=[]};
-const payS=()=>pays().map((p,i)=>`<button class="pay p${i} ${S.f.pg?'':'nw'} ${p.n?'in':''}" data-a="grab:${p.id}" aria-label="خذ الفلوس، ${fmt(p.p)} ريال">${payI(p.p)}<em>${fmt(p.p)}</em>${S.f.pg?'':'<u>خذها!</u>'}</button>`).join('');
-const paySnd=p=>{const o=payOf(p);if(o.n.length)Snd.paper();if(o.c)Snd.coins()};
+const payQ=p=>p.q||=payOf(p.p);
+const payS=()=>pays().map((p,i)=>`<button class="pay p${i} ${S.f.pg?'':'nw'} ${p.n?'in':''}" data-a="grab:${p.id}" aria-label="خذ الفلوس، ${fmt(p.p)} ريال">${payI(payQ(p))}<em>${fmt(p.p)}</em>${S.f.pg?'':'<u>خذها!</u>'}</button>`).join('');
+const paySnd=p=>{const o=payOf(p);if(o.n.length)Snd.paper();if(o.c.length)Snd.coins()};
+// السحب: كل لمسة تاخذ حبة، وإذا طوّلت الضغط تنسحب ورا بعض حبة حبة
+let HD=0,HT,HX=null;
+const offs=q=>{const g=$('game');let x=0,y=0;while(q&&q!=g){x+=q.offsetLeft;y+=q.offsetTop;q=q.offsetParent}return[x,y]};
+function pull(id,coin){const k=pays().findIndex(p=>p.id==id);if(k<0)return false;const p=S.f.pay[k],q=payQ(p),b=$('view').querySelector(`[data-a="grab:${id}"]`),c=q.c.length&&(coin||!q.n.length),i=c?q.c.length-1:q.n.length-1,v=(c?q.c:q.n).pop();
+ if(b){const s=b.querySelectorAll('.pl>i')[c?q.n.length+i:i],[x,y]=s?offs(s):offs(b);if(s)flyM(c,c?i%2:noteD(v),x+s.offsetWidth/2,y+s.offsetHeight/2,s.offsetWidth)}
+ p.p-=v;p.n=0;S.cash+=v;S.f.pg=1;TW=0;Snd[c?'coin1':'note1']();buzz(c?8:12);
+ if(!q.n.length&&!q.c.length){S.f.pay.splice(k,1);after();render()}
+ else if(b){b.classList.remove('in','nw');b.querySelector('u')?.remove();b.querySelector('.pl').outerHTML=payI(q);b.querySelector('em').textContent=fmt(p.p);money();save()}
+ return true}
+const stopH=()=>{clearTimeout(HT);HX=null;HD=performance.now()};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.pay');if(!b||V.v!='mine'||modal||HX)return;Snd.init();const id=b.dataset.a.slice(5),q=pays().find(p=>p.id==id);if(!q)return;
+ // على العملات بالضبط؟ تاخذ عملة. غيرها ورقة
+ const coin=[...b.querySelectorAll('.pl>i')].slice(payQ(q).n.length).some(c=>{const r=c.getBoundingClientRect();return e.clientX>r.left-4&&e.clientX<r.right+4&&e.clientY>r.top-5&&e.clientY<r.bottom+5});
+ HD=1e12;HX=e.pointerId;pull(id,coin);HT=setTimeout(function go(){if(HX==null||V.v!='mine'||modal)return stopH();const n=pays().some(p=>p.id==id)?id:0;if(!n)return stopH();pull(n,coin);HT=setTimeout(go,170)},380)});
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,e=>{if(e.pointerId===HX)stopH()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.pay'))e.preventDefault()});
+// الطيران: الورقة تتموّج وتنثني وهي طالعة بقوس، والعملة تنقلب. كلها على لوحة وحدة
+let FM=[],FC;
+function flyM(c,d,x,y,w){if(RM.matches)return;const s=new Image();s.src=cache[c?'coin'+d:'note'+d];const t=$('cash'),[tx,ty]=offs(t);FM.push({c,d,x,y,w,s,tx:tx+t.offsetWidth/2,ty:ty+t.offsetHeight/2,t0:performance.now(),T:c?620:780,r:rnd(-1,1),h:rnd(.8,1.2)});
+ if(!FC){const g=$('game');FC=document.createElement('canvas');FC.className='fm';FC.width=g.clientWidth*1.5;FC.height=g.clientHeight*1.5;$('fx').append(FC);requestAnimationFrame(stepM)}}
+function stepM(now){const X=FC.getContext('2d');X.setTransform(1.5,0,0,1.5,0,0);X.clearRect(0,0,FC.width,FC.height);
+ FM=FM.filter(m=>{const u=Math.max(0,(now-m.t0)/m.T);if(u>=1){const e=$('cash');e?.parentNode.animate?.([{transform:'scale(1.07)'},{transform:'none'}],130);return false}
+  // أول شي ترتفع من الكومة، بعدين تلف بقوس واسع لين رصيدك
+  const k=u<.5?2*u*u*.9+.1*u:1-(1-u)**2*2+.0*u,e=Math.min(1,Math.max(0,k)),a=1-e,cx=m.x+(m.tx-m.x)*.12-40*m.h,cy=Math.min(m.y,m.ty)-10+30*m.r,cx2=m.x+(m.tx-m.x)*.62,cy2=m.ty+150*m.h,
+   px=a*a*a*m.x+3*a*a*e*cx+3*a*e*e*cx2+e*e*e*m.tx,py=a*a*a*m.y+3*a*a*e*cy+3*a*e*e*cy2+e*e*e*m.ty,z=1+.6*Math.sin(Math.PI*Math.min(1,u*1.3))-.5*Math.max(0,u-.6)/.4;
+  X.save();X.globalAlpha=u>.9?(1-u)*10:1;X.translate(px,py);
+  if(m.c){const f=Math.cos(u*18),R=m.w*.44*z;X.rotate(m.r*.5+u*2);X.scale(1,Math.max(.16,Math.abs(f)));X.fillStyle=m.d?'#ffd34d':'#dfe3e4';X.strokeStyle='#2b1a12';X.lineWidth=2;X.beginPath();X.arc(0,0,R,0,7);X.fill();X.stroke();X.strokeStyle=m.d?'#b67d1e':'#8f9799';X.lineWidth=1.6;X.beginPath();X.arc(0,0,R*.6,0,7);X.stroke()}
+  else if(m.s.naturalWidth){const W=m.w*z,H=W*m.s.naturalHeight/m.s.naturalWidth,N=22,sw=m.s.naturalWidth/N,am=H*.55*Math.sin(Math.PI*Math.min(1,u*1.15)),f=i=>am*Math.sin(i/N*4.2-u*13+m.r),q=1-.28*Math.sin(Math.PI*Math.min(1,u*1.15));X.rotate((-.5*m.h*Math.sin(Math.PI*u)+m.r*.25*u));X.scale(q,1);
+   for(let i=0;i<N;i++){const y0=f(i),y1=f(i+1),s=(y1-y0)/(W/N);X.save();X.transform(1,s,0,1,-W/2+i*W/N,y0);X.drawImage(m.s,i*sw,0,sw,m.s.naturalHeight,0,-H/2,W/N+.6,H);const g=Math.max(-.3,Math.min(.3,s*.35));X.restore();if(Math.abs(g)>.04){X.save();X.transform(1,s,0,1,-W/2+i*W/N,y0);X.fillStyle=g>0?`rgba(20,10,5,${g})`:`rgba(255,255,255,${-g})`;X.fillRect(0,-H*.4,W/N+.3,H*.8);X.restore()}}}
+  X.restore();return true});
+ if(FM.length)requestAnimationFrame(stepM);else{FC.remove();FC=null}}
 // بضاعة: مرة في اليوم بالكثير، وما عندك زباين
 function thief(){if(T)return true;const l=listed();if(has('safe')||!S.f.tut||S.day<2||!l.length||cust.length||S.f.th==S.day||!ch(.12))return;S.f.th=S.day;robber(l.sort((a,b)=>a.price-b.price)[0].id);return true}
 function robber(it){const gr=!S.lv,w=$('game').clientWidth,W=gr?112:150;

@@ -4,7 +4,7 @@ const Snd=(()=>{
  const init=()=>{if(ac){if(ac.state=='suspended')ac.resume();return}
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   try{ac=new A()}catch(e){return}
-  mus=ac.createGain();fx=ac.createGain();mus.connect(ac.destination);fx.connect(ac.destination);set(on);next=ac.currentTime+.1;timer=setInterval(sched,60)};
+  mus=ac.createGain();fx=ac.createGain();mus.connect(ac.destination);fx.connect(ac.destination);set(on);samples();next=ac.currentTime+.1;timer=setInterval(sched,60)};
  const set=o=>{on=o;if(ac){mus.gain.value=on.music?.2:0;fx.gain.value=on.fx?.55:0;if(!on.fx)hush()}};
  const packs={};let turn=0,chain=Promise.resolve();
  // الملف يتحمّل بالتدريج، وكل جملة تشتغل أول ما توصل بدون ما تنتظر الباقي
@@ -30,13 +30,18 @@ const Snd=(()=>{
   while(next<ac.currentTime+.2){const k=step%32,n=M[k];if(n>=0)pluck(S[n],next,.55);if(k%8==0)pluck(73.4,next,.5);
    if([0,3,4].includes(k%8))tone(k%8==3?150:95,next,.2,.6,'sine',50,mus);else if(k%2==0)tone(900,next,.04,.09,'triangle',400,mus);
    next+=.23;step++}};
+ // ورق وعملات حقيقية (Kenney، رخصة CC0). كل مرة نسخة غير اللي قبلها وبطبقة مختلفة شوي
+ const sm={};let sl=0;const samples=()=>{for(const k of ['note','coin'])for(const i of [1,2,3])fetch(`sfx/${k}${i}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>(sm[k]||=[]).push(b)).catch(()=>{})};
+ const smp=(k,t)=>{const a=sm[k];if(!a){const f=k=='coin'?3000:900;tone(f,t,.2,.16,k=='coin'?'sine':'triangle',k=='coin'?0:300);return}
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=a[sl++%a.length];s.playbackRate.value=.95+Math.random()*.1;g.gain.value=.9;s.connect(g).connect(fx);s.start(t)};
  const go=f=>(...a)=>{init();if(ac&&on.fx)f(ac.currentTime,...a)};
  return {init,set,turn:()=>turn,shut:()=>{turn++;hush()},
   tap:go(t=>tone(520,t,.06,.2,'triangle',380)),
   buy:go(t=>[523,659,784].forEach((f,i)=>tone(f,t+i*.08,.22,.3,'triangle'))),
   hit:go(t=>{tone(880,t,.09,.3,'triangle',1320);tone(1760,t+.06,.16,.2,'sine')}),
   // عملات ترنّ، وورق يخشخش
-  coins:go(t=>{for(let i=0;i<7;i++){const a=t+i*.055+Math.random()*.03,f=2600+Math.random()*1900;tone(f,a,.24,.16,'sine');tone(f*1.52,a,.16,.09,'sine');tone(f*2.3,a,.07,.05,'triangle')}}),
+note1:go(t=>smp('note',t)),coin1:go(t=>smp('coin',t)),
+  coins:go(t=>{for(let i=0;i<4;i++)smp('coin',t+i*.09)}),
   paper:go(t=>{const sr=ac.sampleRate,n=sr*.5|0,b=ac.createBuffer(1,n,sr),d=b.getChannelData(0);let e=0;for(let i=0;i<n;i++){const x=i/n;if(i%(sr*.011|0)==0)e=Math.random()**2;d[i]=(Math.random()*2-1)*(.15+e)*(x<.45?Math.sin(x/.45*3.14):.8*Math.sin((x-.45)/.55*3.14))}
    const s=ac.createBufferSource(),q=ac.createBiquadFilter(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='peaking';q.frequency.value=4200;q.gain.value=9;h.type='highpass';h.frequency.value=1700;g.gain.value=.55;s.connect(h).connect(q).connect(g).connect(fx);s.start(t)}),
   bonk:go(t=>{tone(190,t,.16,.7,'triangle',70);tone(900,t,.05,.35,'square',300);[1400,1700,1500].forEach((f,i)=>tone(f,t+.16+i*.12,.16,.1,'sine',f*1.25))}),

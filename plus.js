@@ -98,12 +98,17 @@ QUESTS.push({k:'clean',n:1,u:2,t:'نظّف قطعة بيدك'},{k:'rival',n:1,u:
 MEDALS.push({id:'rvl',n:'ملك الساحة',d:'اغلب غازي 5 مرات',c:s=>s.f.st.rival>=5,r:300},{id:'cln',n:'إيد من ذهب',d:'نظّف 10 قطع بيدك',c:s=>s.f.st.clean>=10,r:150},{id:'frn',n:'صاحب الكل',d:'خلّص حكايات البايعين الخمسة',c:s=>s.f.st.story>=15,r:1500},{id:'alb',n:'راعي الألبوم',d:'كمّل 5 مجموعات',c:s=>s.f.st.album>=5,r:600},{id:'dec',n:'ذوقه عالي',d:'زيّن بسطتك بخمس زينات',c:s=>(s.f.own||[]).length>=5,r:200});
 
 /* ---------- الفلوس على الطاولة ---------- */
-// تقسيم المبلغ: ورق من فئات الريال، والباقي الصغير عملات
-function payOf(p){const n=[];let r=p;for(const d of [500,200,100,50])while(r>=d&&n.length<6){n.push(d);r-=d}return{n,c:n.length>3||r<5?0:Math.min(8,Math.ceil(r/6)+1)}}
-const NOTE={500:['#4f83ad','#dbe9f2'],200:['#8d8b82','#ecebe4'],100:['#b85345','#f6ded6'],50:['#55915f','#dcefdc']};
-const payIn=({n,c})=>{const x0=c?50:60,note=(d,i)=>{const [a,b]=NOTE[d],y=62-i*5,t=[-9,5,-3,8,-6,3][i%6];return `<g transform="translate(${x0} ${y}) rotate(${t})">${P('M-42-17H42V17H-42z',a,OL)}${P('M-37-12H37V12H-37z',b)}<circle cx="-18" r="8.500" fill="${a}" opacity=".75"/>${P('M2-7H30M8 7H30','none',`stroke="${a}" stroke-width="2.500"`)}<text x="15" y="5" text-anchor="middle" font-family="Tajawal,sans-serif" font-weight="800" font-size="14" fill="${a}">${d}</text></g>`};
- const coin=(i,x,y)=>`<ellipse cx="${x}" cy="${y+4}" rx="14" ry="6.500" fill="#8a5a17" stroke="#2b1a12" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="14" ry="6.500" fill="${i%2?'#ffd34d':'#dfe3e4'}" stroke="#2b1a12" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="8" ry="3.300" fill="none" stroke="${i%2?'#b67d1e':'#8f9799'}" stroke-width="1.600"/>`;
- return `<ellipse cx="60" cy="80" rx="52" ry="8" fill="#000" opacity=".28"/>${n.map(note).join('')}${Array.from({length:c},(_,i)=>n.length?coin(i,98,80-i*5):coin(i,[42,72,57][i%3],[72,74,80][i%3]-(i/3|0)*7)).join('')}`};
-const payI=p=>{const o=payOf(p);return img('pay'+o.n.join('-')+'c'+o.c,120,92,()=>payIn(o),'',2)};
+// تقسيم المبلغ: رزم وورق من فئات الريال، والكسر الصغير عملات. مجموعها دايم يساوي المبلغ
+function payOf(p){const n=[];let r=p;for(const d of [5000,500,200,100,50])while(r>=d&&n.length<12){n.push(d);r-=d}
+ if(r>=50){n[n.length-1]+=r;r=0}
+ const k=r?Math.max(Math.min(r,2),Math.min(5,Math.ceil(r/8))):0,c=Array.from({length:k},(_,i)=>(r/k|0)+(i<r%k?1:0));return{n,c}}
+const NOTE={5000:['#4f83ad','#dbe9f2'],500:['#4f83ad','#dbe9f2'],200:['#8d8b82','#ecebe4'],100:['#b85345','#f6ded6'],50:['#55915f','#dcefdc']},noteD=v=>[5000,500,200,100,50].find(d=>v>=d)||50;
+const noteIn=d=>{const [a,b]=NOTE[d],big=d==5000;return `<g transform="translate(46 ${big?26:21})">${big?P('M-42-10H42V22H-42z',mixc(a,'#2b1a12',.25),OL)+L('M-40 14H40M-40 18H40',1.5,'#dbe9f2'):''}${P('M-42-17H42V17H-42z',a,OL)}${P('M-37-12H37V12H-37z',b)}<circle cx="-18" r="8.500" fill="${a}" opacity=".75"/>${P('M2-7H30M8 7H30','none',`stroke="${a}" stroke-width="2.500"`)}<text x="15" y="5" text-anchor="middle" font-family="Tajawal,sans-serif" font-weight="800" font-size="14" fill="${a}">${big?500:d}</text>${big?P('M-9-18H5V22H-9z','#f6eedb',OL):''}</g>`};
+const noteI=d=>img('note'+d,92,d==5000?52:42,()=>noteIn(d),'',3);
+const coinIn=i=>`<ellipse cx="16" cy="13" rx="14" ry="6.500" fill="#8a5a17" stroke="#2b1a12" stroke-width="2"/><ellipse cx="16" cy="9" rx="14" ry="6.500" fill="${i?'#ffd34d':'#dfe3e4'}" stroke="#2b1a12" stroke-width="2"/><ellipse cx="16" cy="9" rx="8" ry="3.300" fill="none" stroke="${i?'#b67d1e':'#8f9799'}" stroke-width="1.600"/>`;
+const coinI=i=>img('coin'+i,32,21,()=>coinIn(i),'',3);
+// الكومة طبقات: كل ورقة وكل عملة لحالها، عشان تنسحب حبة حبة. المقاس بالنسبة لصندوق 120×92
+const payI=q=>{if(typeof q=='number')q=payOf(q);const s=q.n.length>7?3.2:5,at=(x,y,w,r,h)=>`<i style="left:${(x/1.2).toFixed(1)}%;top:${(y/.92).toFixed(1)}%;width:${(w/1.2).toFixed(1)}%;transform:rotate(${r}deg)">${h}</i>`;
+ return `<span class="pl">${q.n.map((v,i)=>at(q.c.length?2:13,41-i*s,92,[-9,5,-3,8,-6,3][i%6],noteI(noteD(v)))).join('')}${q.c.map((v,i)=>q.n.length?at(83,71-i*5,32,0,coinI(i%2)):at([26,56,41][i%3],[63,65,71][i%3]-(i/3|0)*7,32,0,coinI(i%2))).join('')}</span>`};
 // يد الحرامي وهي ممدودة لليسار
 const armIn=()=>P('M160 6Q90 8 44 13V33Q90 40 160 42z','#33302f',OL)+P('M52 12q-9 11 0 22l-8 1q-8-12 0-24z','#1f1d22',OT)+P('M46 14Q28 8 14 10 4 12 5 17q9 2 15 3Q6 20 3 24q1 5 17 4-10 3-8 7 12 5 32-2z','#b98258',OL);
