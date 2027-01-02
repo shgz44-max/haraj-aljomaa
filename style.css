@@ -285,3 +285,5 @@ button.big{background:none;border:0;padding:0}.ix{position:absolute;left:50%;top
 .it>img,.gds img,.big>img{transform-origin:50% 92%}.top3 .it>img{scale:var(--sz,1)}.shelf .it>img{scale:calc(1 + (var(--sz,1) - 1)*.5)}.tray .it>img{scale:calc(1 + (var(--sz,1) - 1)*.6)}.gds img{scale:calc(1 + (var(--sz,1) - 1)*.75)}.big>img{scale:calc(1 + (var(--sz,1) - 1)*.5)}
 .gz{transform-origin:50% 92%;scale:calc(1 + (var(--sz,1) - 1)*.6)}
 .z0 .st[data-a="enter:saad"]:has(~.rv) .sg{left:17%}.by .pym{top:61.5%;left:30%;width:46px}
+.tw.g{height:345px}.tw.g .tf{bottom:83px}.tf .bnd{display:none;position:absolute;bottom:0;max-width:none}.tf.bn .stp{visibility:hidden}.tf.bn .bnd{display:block}
+.tw.g .tf .stp,.tw.g .tf .bnd{z-index:1}.tw.g .tf .stp{position:relative}.tw.g .tf span{z-index:0}.tw.g .tf.ouch span{z-index:2}

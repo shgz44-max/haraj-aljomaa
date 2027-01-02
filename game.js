@@ -434,28 +434,30 @@ function stepM(now){const X=FC.getContext('2d');X.setTransform(FQ,0,0,FQ,0,0);X.
 // بضاعة: مرة في اليوم بالكثير، وما عندك زباين
 function thief(){if(T)return true;const l=listed();if(has('safe')||!S.f.tut||S.day<2||!l.length||cust.length||S.f.th==S.day||!ch(.12))return;S.f.th=S.day;robber(l.sort((a,b)=>a.price-b.price)[0].id);return true}
 let LTH=Math.random()*5|0;function robber(it){const th=LTH=(LTH+1+(Math.random()*(THIEVES.length-1)|0))%THIEVES.length;const gr=!S.lv,w=$('game').clientWidth,W=gr?112:150;
- const e=fx(`<div class="tw ${gr?'g':''}"><button class="tf" aria-label="اضرب الحرامي"><div class="stp">${gr?walkS('thief'+th,THIEVES[th],-1,.6,performance.now()/1000,1,.9):img('thief'+th,240,290,()=>faceIn(THIEVES[th],-1),'',1.5)}</div><span></span></button></div>`,9e5),arm=fx(`<div class="arm">${img('tarm',160,48,()=>lux(armIn()),'',2)}</div>`,9e5),bar=fx('<div class="tleft tfb"><b></b></div>',9e5);
- T={it,gr,W,x:w+10,w,ph:'in',e,b:e.firstElementChild,arm,bar,t:0,pv:performance.now(),loot:null};T.b.addEventListener('click',ev=>{ev.stopPropagation();whack()});tipT();Snd.event();me('thief');requestAnimationFrame(stepT)}
+ const e=fx(`<div class="tw ${gr?'g':''}"><button class="tf" aria-label="اضرب الحرامي"><div class="stp">${gr?walkS('thief'+th,THIEVES[th],-1,.6,performance.now()/1000,1,.9):img('thief'+th,240,290,()=>faceIn(THIEVES[th],-1),'',1.5)}</div><span></span></button></div>`,9e5),arm=fx(`<div class="arm">${img('tarm'+th,160,48,()=>lux(armIn(...(([l])=>[l.jk&&!/no|vest/.test(l.jk)?l.vest:l.cloth,l.skin])([THIEVES[th]]))),'',2)}</div>`,9e5),bar=fx('<div class="tleft tfb"><b></b></div>',9e5);
+ T={it,gr,W,x:w+10,w,ph:'in',e,rb:!THIEVES[th].pc,y:0,k:W/300,wk:`thief${th}|-1|0.9`,b:e.firstElementChild,arm,bar,t:0,pv:performance.now(),loot:null};if(gr){const c=T.g=document.createElement('canvas');c.className='bnd';c.width=GW*.9;c.height=610*.9;c.style.cssText=`left:${-GX*W/300}px;width:${GW*W/300}px`;T.b.append(c)}T.b.addEventListener('click',ev=>{ev.stopPropagation();whack()});tipT();for(const m of [-1,0,1])gr?fig(yk,YOU,'sit',m):face(yk,YOU,m);Snd.event();me('thief');requestAnimationFrame(stepT)}
 const tipT=()=>{const b=has('bat');T.bar.firstElementChild.textContent=T.loot?(b?'سرقها! اضربه قبل يهرب!':'سرقها! لازم لك مضرب من دكان العدة'):b?'حرامي! اضربه بالمضرب!':T.it?'حرامي! وما عندك مضرب':'حرامي! خذ فلوسك قبل يوصلها!'};
 const offT=()=>{for(const x of ['e','arm','bar'])T[x].remove();T=null;TW=0;TC=performance.now()+75e3};
 // وين الشي اللي جاي عشانه، بمقاس الشاشة الداخلي
 function aimT(){const q=$('view').querySelector(T.it?`.tray [data-a="own:${T.it}"]`:'.pay');if(!q)return null;const g=$('game');let x=0,y=0,n=q;while(n&&n!=g){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return{x:x+q.offsetWidth/2,y:y+q.offsetHeight/2}}
+// الغرض المسروق يبقى في كفّه
+const holdT=h=>{const s=T.b.querySelector('span');if(!T.loot)return;s.style.cssText=`right:auto;bottom:auto;width:${T.loot.i?50:58}px;left:${h.x*T.k}px;top:${(h.y-8)*T.k}px;transform:translate(-50%,-30%)`};
 function faceT(l){const c=T.b.querySelector('canvas');if(c){c.style.transform=l?'':'scaleX(-1)'}}
 function stepT(){if(!T)return;const n=performance.now(),dt=Math.min(50,n-T.pv)/1000;T.pv=n;const on=V.v=='mine'&&!modal;for(const x of ['e','arm','bar'])T[x].style.visibility=on?'':'hidden';
  if(on){const c=T.b.querySelector('canvas'),walk=T.ph!='reach';T.t+=dt;T.b.classList.toggle('wl',walk);if(c){c.dataset.e=walk?1e9:0;if(walk)c.ok=0}
-  if(T.ph=='in'){const a=aimT();if(!a){T.ph='out';pop('لحقت عليها!','yes')}else{const to=Math.min(T.w-T.W,a.x+(T.gr?14:34));T.x=Math.max(to,T.x-175*dt);if(T.x<=to){T.ph='reach';T.t=0;T.a=a}}}
-  else if(T.ph=='reach'){const a=T.a,sx=T.x+T.W*.36,sy=T.gr?206:238,dx=sx-a.x,dy=a.y-sy,L=Math.hypot(dx,dy),k=T.t<.55?T.t/.55:T.t<.8?1:Math.max(0,1-(T.t-.8)/.4);
-   T.arm.style.cssText=`left:${sx-L}px;top:${sy-24}px;width:${L}px;transform:rotate(${-Math.atan2(dy,dx)}rad) scaleX(${k});opacity:${k?1:0}`;
+  if(T.ph=='in'){const a=aimT();if(!a){T.ph='out';pop('لحقت عليها!','yes')}else{const B=T.gr&&bendP(1,T.rb),to=T.gr?a.x-B.x*T.k:Math.min(T.w-T.W,a.x+34);if(T.gr){T.ty=Math.max(0,a.y+(T.it?-6:9)+(598-B.y)*T.k-322);T.y+=(T.ty-T.y)*Math.min(1,dt*175/Math.max(1,T.x-to))}T.x=Math.max(to,T.x-175*dt);if(T.x<=to){T.ph='reach';T.t=0;T.a=a}}}
+  else if(T.ph=='reach'){if(T.gr){const u=T.t<.5?T.t/.5:T.t<.78?1:Math.max(0,1-(T.t-.78)/.42),p=u*u*(3-2*u);T.b.classList.add('bn');bendDraw(T.g,T.wk,p);holdT(bendP(p,T.rb))}else{const a=T.a,sx=T.x+T.W*.24,sy=T.gr?206:238,dx=sx-a.x,dy=a.y-sy,L=Math.hypot(dx,dy),k=T.t<.55?T.t/.55:T.t<.8?1:Math.max(0,1-(T.t-.8)/.4);
+   T.arm.style.cssText=`left:${sx-L}px;top:${sy-24}px;width:${L}px;transform:rotate(${-Math.atan2(dy,dx)}rad) scaleX(${k});opacity:${k?1:0}`}
    if(T.t>.7&&!T.loot){if(T.it){const i=S.inv.find(i=>i.id==T.it);if(i){S.inv=S.inv.filter(x=>x!=i);cust=cust.filter(c=>c.i!=i.id);T.loot={i}}}else{const p=pays().shift();if(p)T.loot={p:p.p}}
-    if(!T.loot){T.ph='out';T.arm.style.opacity=0;pop('لحقت عليها!','yes')}else{T.b.querySelector('span').innerHTML=T.loot.i?pic(T.loot.i.t):payI(T.loot.p);Snd[T.loot.i?'bad':'paper']();buzz(40);tipT();render()}}
-   if(T&&T.t>1.25&&T.ph=='reach'){T.ph='out';T.arm.style.opacity=0}}
-  else if(T.ph=='out'){T.b.classList.add('rt');T.x+=(T.hit?620:165)*dt;if(T.x>T.w+20){const l=T.loot;offT();if(l)lostT(l);return}}
-  T.b.style.transform=`translateX(${T.x}px)`}
+    if(!T.loot){T.ph='out';T.arm.style.opacity=0;pop('لحقت عليها!','yes')}else{T.b.querySelector('span').innerHTML=T.loot.i?pic(T.loot.i.t):payI(T.loot.p);if(T.gr)holdT(bendP(1,T.rb));Snd[T.loot.i?'bad':'paper']();buzz(40);tipT();const h=T.it&&$('view').querySelector(`.tray [data-a="own:${T.it}"]`);if(h)h.style.visibility='hidden';else render()}}
+   if(T&&T.t>1.25&&T.ph=='reach'){T.ph='out';T.b.classList.remove('bn');T.arm.style.opacity=0}}
+  else if(T.ph=='out'){T.b.classList.add('rt');if(T.gr&&!T.hit)holdT({x:252,y:402});T.x+=(T.hit?620:165)*dt;if(T.x>T.w+20){const l=T.loot;offT();if(l)lostT(l);return}}
+  T.b.style.transform=`translate(${T.x}px,${T.y}px)`}
  requestAnimationFrame(stepT)}
 function lostT(l){S.f.streak=0;Snd.bad();if(l.i)me('fled');else{S.tot-=l.p;S.led.sell-=l.p;S.led.p=(S.led.p||0)-l.p;me('mgone')}after();render()}
 function whack(){if(T.hit)return;if(!has('bat')){if(T.nb)return;T.nb=1;Snd.bad();return me('nobat')}
  T.hit=1;const l=T.loot;T.loot=null;fx(`<div class="swg" style="left:${T.x-20}px;top:${T.gr?70:58}px">${pic('t_bat')}</div>`,330);
- setTimeout(()=>{if(!T)return;Snd.bonk();buzz([30,40,30]);T.ph='out';T.arm.style.opacity=0;T.bar.remove();T.b.classList.add('ouch');T.b.querySelector('span').innerHTML='<svg viewBox="0 0 90 40" class="dz">'+[14,45,76].map((x,i)=>`<path transform="translate(${x} ${i%2?12:24})" d="M0-11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd34d" stroke="#2b1a12" stroke-width="2"/>`).join('')+'</svg>';
+ setTimeout(()=>{if(!T)return;Snd.bonk();buzz([30,40,30]);T.ph='out';T.arm.style.opacity=0;T.bar.remove();T.b.classList.remove('bn');T.b.classList.add('ouch');T.b.querySelector('span').style.cssText='';T.b.querySelector('span').innerHTML='<svg viewBox="0 0 90 40" class="dz">'+[14,45,76].map((x,i)=>`<path transform="translate(${x} ${i%2?12:24})" d="M0-11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd34d" stroke="#2b1a12" stroke-width="2"/>`).join('')+'</svg>';
   did('thief');if(S.f.tr!=S.day){S.f.tr=S.day;rep(3,'مسكت الحرامي')}if(l?.i){S.inv.push(l.i);me('caught')}else if(l){S.cash+=l.p;coins();paySnd(l.p);me('mback')}else me(T.it?'caught':'mback');after();render()},170)}
 // الفلوس المتروكة تجيب الحرامي
 setInterval(()=>{if(!S||T||chase||modal||document.hidden||!S.intro)return;if(!pays().length||!S.f.tut||S.day<2){TW=0;return}if(V.v!='mine')return;TW+=.5;if(TW<TN)return;TW=0;TN=rnd(9,18);if(performance.now()>TC&&Math.random()<TP)robber()},500);

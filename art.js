@@ -197,6 +197,25 @@ function walkDraw(){const now=performance.now()/1000;for(const e of document.que
  const arm=(d,t)=>{g.save();at((150+(d=='r'?75:-75)*K.h)*res,y(252),13*S(t));put(P['a'+d]);g.restore()};
  g.translate(0,by);leg('l',t);leg('r',t+.5);arm('r',t);g.save();if(go)at(cx,y(230),1+.5*S(t),1.3*S(t));put(P.b);g.restore();arm('l',t+.5)}}
 (function wl(){walkDraw();requestAnimationFrame(wl)})();
+// القرفصة: ينزل على ركبه ويميل ويوصل الأرض بيده هو. p من 0 واقف إلى 1 نازل. ترجع مكان كفّه بوحدات الرسمة
+// الظهر ينحني شوي شوي من الخصر للصدر: path ترجع نقطة وميل كل شريحة من الجسم
+const GX=260,GW=700,BY=[300,470],bendP=(p,robe)=>{const lean=-36*p*RD,hx=150+20*p,hy=420+98*p,low=robe?Math.max(.2,(586-hy)/166):1,ang=y=>{const u=Math.max(0,Math.min(1,(BY[1]-y)/(BY[1]-BY[0])));return lean*u*u*(3-2*u)};
+ const pts=[];let x=hx,y=hy+(BY[1]-420)*low;for(let v=BY[1];v>=222;v-=4){pts.push([v,x,y,ang(v)]);const a=ang(v-2),k=v>420?low:1;x+=Math.sin(a)*4*k;y-=Math.cos(a)*4*k}
+ const at=(px,v)=>{const q=pts.reduce((m,c)=>Math.abs(c[0]-v)<Math.abs(m[0]-v)?c:m),c=Math.cos(q[3]),n=Math.sin(q[3]);return[q[1]+px*c,q[2]+px*n]},s=at(-75,242),w=9*p*RD,h=[-27*Math.cos(w)-158*Math.sin(w),-27*Math.sin(w)+158*Math.cos(w)];
+ return{lean,hx,hy,w,low,pts,at,s,x:s[0]+h[0],y:s[1]+h[1]}};
+function bendDraw(c,key,p){const K=WK[key],{P:Q,res:q}=K;if(!Object.values(Q).every(b=>b.c))return;const pants=K.k==1,B=bendP(p,!pants),g=c.getContext('2d');
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.translate(GX*q,0);
+ const cut=(b,y0,y1,x,y,a,px,py,kx=1,ky=1)=>{const t=Math.max(0,y0*q-b.y),e=Math.min(b.c.height,y1*q-b.y);if(e<=t)return;g.save();g.translate(x*q,y*q);g.rotate(a);g.scale(kx,ky);g.drawImage(b.c,0,t,b.c.width,e-t,b.x-px*q,b.y+t-py*q,b.c.width,e-t);g.restore()};
+ // الرجول: ركبة مفتوحة لبرا والقدم ثابتة على الأرض
+ for(const [d,n] of [[-1,'l'],[1,'r']]){const X=150+d*31,hx=B.hx+d*31,hy=B.hy-15,fx=X+d*14*p,fy=576;
+  if(pants){const a=95,b=86,dx=fx-hx,dy=fy-hy,L=Math.min(a+b-.01,Math.hypot(dx,dy)),t=Math.atan2(dx,dy),A=Math.acos(Math.min(1,(a*a+L*L-b*b)/(2*a*L))),th=t+d*A,kx=hx+a*Math.sin(th),ky=hy+a*Math.cos(th),sh=Math.atan2(fx-kx,fy-ky);
+   cut(Q['s'+n],0,574,kx,ky,-sh,X,490);cut(Q['s'+n],556,640,fx,fy,0,X,576);cut(Q['f'+n],0,640,hx,hy,-th,X,393)}
+  else cut(Q['s'+n],0,640,fx,fy,0,X,576)}
+ const arm=(n,sx,sy,a)=>cut(Q['a'+n],0,640,sx,sy,a,150+(n=='r'?75:-75),240);
+ const R=B.at(75,242);arm('r',R[0],R[1],B.lean*.4);
+ if(!pants)cut(Q.b,BY[1]-3,640,B.hx,B.hy+(BY[1]-420)*B.low,0,150,BY[1],1+.1*p,B.low);
+ for(const [v,x,y,a] of B.pts){const k=v>420?B.low:1,wd=!pants&&v>380?1+.1*p*(v-380)/90:1;if(v>226)cut(Q.b,v-8,v+.5,x,y,a,150,v,wd,k);else{cut(Q.b,0,v+.5,x,y,a,150,v);break}}
+ arm('l',B.s[0],B.s[1],B.w)}
 const face=(id,l,mood=0,c='')=>img(`f-${id}-${mood}`,240,290,()=>faceIn(l,mood),c);
 
 /* ---------- الخلفيات ---------- */

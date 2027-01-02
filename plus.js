@@ -105,4 +105,4 @@ function payOf(p){const n=[];let r=p;for(const d of [5000,500,200,100,50])while(
 const payI=q=>{if(typeof q=='number')q=payOf(q);const s=q.n.length>7?3.2:5,at=(x,y,w,r,h)=>`<i style="left:${(x/1.2).toFixed(1)}%;top:${(y/.92).toFixed(1)}%;width:${(w/1.2).toFixed(1)}%;transform:rotate(${r}deg)">${h}</i>`;
  return `<span class="pl">${q.n.map((v,i)=>at(q.c.length?2:13,(v>=5000?36:41)-i*s,92,[-9,5,-3,8,-6,3][i%6],noteI(noteD(v)))).join('')}${q.c.map((v,i)=>q.n.length?at(83,71-i*5,32,0,coinI(i%2)):at([26,56,41][i%3],[63,65,71][i%3]-(i/3|0)*7,32,0,coinI(i%2))).join('')}</span>`};
 // يد الحرامي وهي ممدودة لليسار
-const armIn=()=>P('M160 6Q90 8 44 13V33Q90 40 160 42z','#33302f',OL)+P('M52 12q-9 11 0 22l-8 1q-8-12 0-24z','#1f1d22',OT)+P('M46 14Q28 8 14 10 4 12 5 17q9 2 15 3Q6 20 3 24q1 5 17 4-10 3-8 7 12 5 32-2z','#b98258',OL);
+const armIn=(c='#33302f',k='#b98258')=>P('M150 4Q90 8 44 13V33Q90 40 150 44Q164 24 150 4z',c,OL)+P('M52 12q-9 11 0 22l-8 1q-8-12 0-24z',mixc(c,'#000000',.35),OT)+P('M46 14Q28 8 14 10 4 12 5 17q9 2 15 3Q6 20 3 24q1 5 17 4-10 3-8 7 12 5 32-2z',k,OL);
